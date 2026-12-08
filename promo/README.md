@@ -11,7 +11,7 @@ cd promo
 npm install
 ```
 
-1. **Narration.** Open [NARASI.md](NARASI.md) and generate the voice in ElevenLabs.
+1. **Narration.** Open [NARASI.md](NARASI.md) and generate the voice with ElevenLabs **v3**. The text carries v3 `[audio tags]`, which are stripped from the subtitles.
    - Either one file per scene, saved as `public/voice/01-hook.mp3`, `02-intro.mp3`, …
    - Or everything in one go, saved as `public/voice/full.mp3`. It is split automatically at the pauses.
 2. **Music (optional).** Save it as `public/music.mp3`. It plays quietly and dips further while the voice speaks.

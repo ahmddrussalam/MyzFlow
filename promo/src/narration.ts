@@ -10,7 +10,10 @@ export type Focus = { at: number; x: number; y: number; zoom: number };
 export type SceneDef = {
   key: string;
   kind: SceneKind;
-  /** Read by the voice-over. Spell out anything a voice would misread (URLs). */
+  /**
+   * Read by the voice-over (ElevenLabs v3). [tags] set the delivery and are never shown;
+   * words are spelled the way they should sound (kiuris, pe-de-ef, hape, URL).
+   */
   say: string;
   /** Shown as subtitles; defaults to `say`. */
   sub?: string;
@@ -31,17 +34,17 @@ export const scenes: SceneDef[] = [
   {
     key: "hook",
     kind: "card",
-    say: "Jualan rame, tapi catatan masih berantakan? Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas.",
+    say: "[curious] Jualan rame... tapi catatan masih berantakan? [sighs] Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas.",
   },
   {
     key: "intro",
     kind: "card",
-    say: "Kenalin, MyzFlow. Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi.",
+    say: "[excited] Kenalin, MyzFlow! Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi.",
   },
   {
     key: "demo",
     kind: "screen",
-    say: "Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar.",
+    say: "[happily] Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar.",
     label: "Akun demo",
     headline: "Coba tanpa daftar",
     url: "myzflow.vercel.app/login",
@@ -56,7 +59,7 @@ export const scenes: SceneDef[] = [
   {
     key: "tour",
     kind: "screen",
-    say: "Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja.",
+    say: "[warm, friendly tone] Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja.",
     label: "Tur interaktif",
     headline: "Dipandu dari awal",
     url: "myzflow.vercel.app/dashboard",
@@ -70,7 +73,7 @@ export const scenes: SceneDef[] = [
   {
     key: "dashboard",
     kind: "screen",
-    say: "Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat.",
+    say: "[confident] Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat.",
     label: "Dashboard",
     headline: "Semua angka, sekali lihat",
     url: "myzflow.vercel.app/dashboard",
@@ -84,7 +87,8 @@ export const scenes: SceneDef[] = [
   {
     key: "cashier",
     kind: "screen",
-    say: "Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, QRIS, atau campuran. Kembaliannya dihitung otomatis.",
+    say: "[excited] Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, kiuris, atau campuran. Kembaliannya dihitung otomatis.",
+    sub: "Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, QRIS, atau campuran. Kembaliannya dihitung otomatis.",
     label: "Kasir",
     headline: "Jualan secepat kilat",
     url: "myzflow.vercel.app/sales/new",
@@ -99,7 +103,8 @@ export const scenes: SceneDef[] = [
   {
     key: "saved",
     kind: "screen",
-    say: "Begitu disimpan, stok dan kas langsung ter-update. Struknya siap dicetak, atau disimpan jadi PDF.",
+    say: "Begitu disimpan, stok dan kas langsung ter-apdet. Struknya siap dicetak, atau disimpan jadi pe-de-ef.",
+    sub: "Begitu disimpan, stok dan kas langsung ter-update. Struknya siap dicetak, atau disimpan jadi PDF.",
     label: "Otomatis",
     headline: "Stok & kas langsung beres",
     url: "myzflow.vercel.app/sales",
@@ -128,7 +133,7 @@ export const scenes: SceneDef[] = [
   {
     key: "debts",
     kind: "screen",
-    say: "Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat.",
+    say: "[reassuring] Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat.",
     label: "Piutang",
     headline: "Bon pelanggan nggak terlewat",
     url: "myzflow.vercel.app/receivables",
@@ -142,7 +147,7 @@ export const scenes: SceneDef[] = [
   {
     key: "reports",
     kind: "screen",
-    say: "Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel.",
+    say: "[confident] Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel.",
     label: "Laporan",
     headline: "Untung-rugi jelas",
     url: "myzflow.vercel.app/reports/monthly",
@@ -156,7 +161,7 @@ export const scenes: SceneDef[] = [
   {
     key: "extras",
     kind: "screen",
-    say: "Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar.",
+    say: "[happily] Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar.",
     label: "Fleksibel",
     headline: "Mode gelap · ID / EN · Rp / $",
     url: "myzflow.vercel.app/dashboard",
@@ -172,12 +177,16 @@ export const scenes: SceneDef[] = [
   {
     key: "mobile",
     kind: "card",
-    say: "Jalan di laptop maupun HP, tanpa perlu instal apa pun.",
+    say: "Jalan di laptop maupun hape, tanpa perlu instal apa pun.",
+    sub: "Jalan di laptop maupun HP, tanpa perlu instal apa pun.",
   },
   {
     key: "cta",
     kind: "card",
-    say: "MyzFlow. Toko rapi, untung jelas. Coba gratis sekarang di myzflow titik vercel titik app.",
+    say: "[excited] MyzFlow... Toko rapi, untung jelas! Coba gratis sekarang di myzflow titik vercel titik app.",
     sub: "MyzFlow. Toko rapi, untung jelas. Coba gratis sekarang di myzflow.vercel.app",
   },
 ];
+
+/** Text without [audio tags], for subtitles and timing. */
+export const plain = (text: string) => text.replace(/\[[^\]]*\]\s*/g, "").replace(/\s+/g, " ").trim();

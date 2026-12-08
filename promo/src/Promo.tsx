@@ -1,6 +1,6 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from "remotion";
 import { Cta, Hook, Intro, Mobile, Sweep } from "./Cards";
-import { scenes } from "./narration";
+import { plain, scenes } from "./narration";
 import { Background, Captions, Progress } from "./parts";
 import { ScreenScene } from "./ScreenScene";
 import raw from "./timeline.json";
@@ -50,11 +50,11 @@ export function Promo() {
               <ScreenScene def={def} clip={it.clip} dur={it.dur} index={screens.indexOf(def)} count={screens.length} />
             ) : Card ? (
               <>
-                <Card say={def.say} dur={it.dur} voiceAt={it.voiceAt} speechFrames={speechFrames} />
+                <Card say={plain(def.say)} dur={it.dur} voiceAt={it.voiceAt} speechFrames={speechFrames} />
                 {i > 0 && <Sweep />}
               </>
             ) : null}
-            <Captions text={def.sub ?? def.say} startAt={it.voiceAt} speech={it.speech} />
+            <Captions text={def.sub ?? plain(def.say)} startAt={it.voiceAt} speech={it.speech} />
           </Sequence>
         );
       })}

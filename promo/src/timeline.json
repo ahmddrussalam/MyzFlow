@@ -1,21 +1,21 @@
 {
   "fps": 30,
-  "durationInFrames": 2821,
+  "durationInFrames": 2844,
   "mode": "estimate",
   "music": null,
   "scenes": [
     {
       "key": "hook",
       "from": 0,
-      "dur": 294,
+      "dur": 298,
       "voiceAt": 18,
-      "speech": 8.4,
+      "speech": 8.533,
       "voice": null,
       "clip": null
     },
     {
       "key": "intro",
-      "from": 294,
+      "from": 298,
       "dur": 202,
       "voiceAt": 11,
       "speech": 5.6,
@@ -24,7 +24,7 @@
     },
     {
       "key": "demo",
-      "from": 496,
+      "from": 500,
       "dur": 181,
       "voiceAt": 11,
       "speech": 5.133,
@@ -36,7 +36,7 @@
     },
     {
       "key": "tour",
-      "from": 677,
+      "from": 681,
       "dur": 187,
       "voiceAt": 11,
       "speech": 5.333,
@@ -48,7 +48,7 @@
     },
     {
       "key": "dashboard",
-      "from": 864,
+      "from": 868,
       "dur": 219,
       "voiceAt": 11,
       "speech": 6.4,
@@ -60,10 +60,10 @@
     },
     {
       "key": "cashier",
-      "from": 1083,
-      "dur": 249,
+      "from": 1087,
+      "dur": 253,
       "voiceAt": 11,
-      "speech": 7.4,
+      "speech": 7.533,
       "voice": null,
       "clip": {
         "start": 11.85,
@@ -72,10 +72,10 @@
     },
     {
       "key": "saved",
-      "from": 1332,
-      "dur": 221,
+      "from": 1340,
+      "dur": 229,
       "voiceAt": 11,
-      "speech": 6.467,
+      "speech": 6.733,
       "voice": null,
       "clip": {
         "start": 21.359,
@@ -84,7 +84,7 @@
     },
     {
       "key": "stock",
-      "from": 1553,
+      "from": 1569,
       "dur": 243,
       "voiceAt": 11,
       "speech": 7.2,
@@ -96,7 +96,7 @@
     },
     {
       "key": "debts",
-      "from": 1796,
+      "from": 1812,
       "dur": 227,
       "voiceAt": 11,
       "speech": 6.667,
@@ -108,7 +108,7 @@
     },
     {
       "key": "reports",
-      "from": 2023,
+      "from": 2039,
       "dur": 229,
       "voiceAt": 11,
       "speech": 6.733,
@@ -120,7 +120,7 @@
     },
     {
       "key": "extras",
-      "from": 2252,
+      "from": 2268,
       "dur": 213,
       "voiceAt": 11,
       "speech": 6.2,
@@ -132,19 +132,19 @@
     },
     {
       "key": "mobile",
-      "from": 2465,
-      "dur": 143,
+      "from": 2481,
+      "dur": 147,
       "voiceAt": 11,
-      "speech": 3.6,
+      "speech": 3.733,
       "voice": null,
       "clip": null
     },
     {
       "key": "cta",
-      "from": 2608,
-      "dur": 213,
+      "from": 2628,
+      "dur": 216,
       "voiceAt": 11,
-      "speech": 5.933,
+      "speech": 6.067,
       "voice": null,
       "clip": null
     }

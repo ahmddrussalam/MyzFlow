@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { scenes } from "../src/narration";
+import { plain, scenes } from "../src/narration";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PUB = path.join(ROOT, "public");
@@ -72,28 +72,51 @@ const voices: Array<Voice | null> = scenes.map((s, i) => {
 let mode: "files" | "full" | "estimate" = voices.every(Boolean) ? "files" : "estimate";
 
 if (mode === "estimate" && full) {
-  // One recording for all scenes: cut it at the longest pauses (the breaks between scenes).
+  // One recording for all scenes. Each scene change should sit in a pause; pick, for every
+  // change, the pause closest to where it is expected from the amount of text per scene,
+  // preferring longer pauses. Works even when ElevenLabs makes the [pause] fairly short.
   const file = path.join(voiceDir, full);
   const total = durationOf(file);
   const all = silences(file);
-  const gaps = all.filter(([s, e]) => s > 0.2 && e < total - 0.2);
-  // Silence running to the end of the file is not part of the last scene.
+  const head = all.find(([s]) => s <= 0.05);
   const tail = all.find(([, e]) => e >= total - 0.05);
+  const begin = head ? head[1] : 0;
   const end = tail ? tail[0] : total;
-  const cuts = [...gaps]
-    .sort((a, b) => b[1] - b[0] - (a[1] - a[0]))
-    .slice(0, scenes.length - 1)
-    .sort((a, b) => a[0] - b[0]);
+  const gaps = all.filter(([s, e]) => s > begin + 0.2 && e < end - 0.2 && e - s >= 0.18);
+  const weights = scenes.map((sc) => plain(sc.say).length);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const avg = (end - begin) / scenes.length;
+  const cuts: Array<[number, number]> = [];
+  let acc = 0;
+  let from = 0; // index into gaps
+  for (let k = 0; k < scenes.length - 1; k++) {
+    acc += weights[k];
+    const expected = begin + ((end - begin) * acc) / sum;
+    const left = scenes.length - 2 - k; // cuts still needed after this one
+    let best = -1;
+    let bestCost = Infinity;
+    for (let g = from; g < gaps.length - left; g++) {
+      const [s, e] = gaps[g];
+      const cost = Math.abs((s + e) / 2 - expected) / avg - 1.2 * Math.min(e - s, 1.5);
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = g;
+      }
+    }
+    if (best < 0) break;
+    cuts.push(gaps[best]);
+    from = best + 1;
+  }
   if (cuts.length === scenes.length - 1) {
-    let prev = 0;
-    cuts.forEach(([s, e], i) => {
-      voices[i] = { src: `voice/${full}`, start: prev, len: s - prev };
+    let prev = begin;
+    cuts.forEach(([s, e], k) => {
+      voices[k] = { src: `voice/${full}`, start: prev, len: s - prev };
       prev = e;
     });
     voices[scenes.length - 1] = { src: `voice/${full}`, start: prev, len: end - prev };
     mode = "full";
   } else {
-    console.warn(`! full.${full.split(".").pop()}: hanya ketemu ${cuts.length} jeda (butuh ${scenes.length - 1}). Pakai jeda yang lebih panjang antar adegan, atau file per adegan.`);
+    console.warn(`! ${full}: jeda antar adegan tidak cukup jelas (ketemu ${gaps.length}). Beri jeda lebih panjang, atau pakai file per adegan.`);
   }
 }
 
@@ -107,7 +130,7 @@ const TAIL = 0.55;
 let from = 0;
 const timeline = scenes.map((s, i) => {
   const v = voices[i];
-  const speech = v ? v.len : s.say.length / CPS;
+  const speech = v ? v.len : plain(s.say).length / CPS;
   const lead = i === 0 ? 0.6 : LEAD;
   const seconds = Math.max(2.8, lead + speech + (s.kind === "card" ? TAIL + 0.25 : TAIL));
   const dur = Math.round(seconds * FPS);
@@ -135,55 +158,55 @@ const t = (f: number) => {
   const s = f / FPS;
   return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 };
+const paste = scenes.map((sc) => sc.say).join("\n\n[pause]\n\n");
 const md = [
-  "# Narasi video promo MyzFlow (untuk ElevenLabs)",
+  "# Narasi video promo MyzFlow — ElevenLabs v3",
   "",
-  "> Dibuat otomatis oleh `npm run prepare-timeline` dari `src/narration.ts`. Ubah teksnya di sana, bukan di sini.",
+  "> Dibuat otomatis oleh `npm run prepare-timeline` dari `src/narration.ts` (ubah teksnya di sana).",
   "",
-  "**Videonya menyesuaikan suara kamu.** Panjang tiap adegan dihitung dari durasi audio ElevenLabs, jadi suara dan gambar pasti pas. Tidak perlu mengatur kecepatan bicara.",
+  "Teks di dalam `[ ]` adalah **tag suara ElevenLabs v3**: mengatur gaya bicara (`[excited]`, `[curious]`, `[sighs]`, …) dan jeda (`[pause]`). Tag ini **tidak dibaca** dan **tidak muncul di subtitle**. Beberapa kata sengaja ditulis sesuai bunyinya (*kiuris* = QRIS, *pe-de-ef* = PDF, *hape* = HP, *myzflow titik vercel titik app*); subtitle tetap menampilkan tulisan aslinya.",
   "",
-  "## Pengaturan ElevenLabs yang disarankan",
+  "**Suara dan subtitle otomatis sinkron.** Saat render, panjang tiap adegan mengikuti audio kamu, lalu suara diletakkan di awal adegannya dan subtitle menyala kata demi kata mengikuti suara itu.",
   "",
-  "- Model: **Eleven Multilingual v2** (bahasa Indonesia natural, dan mendukung tag jeda `<break>`).",
-  "- Suara: pilih suara yang hangat dan jelas; coba beberapa di Voice Library dengan filter bahasa Indonesia.",
-  "- Stability ±45 · Similarity ±75 · Style ±20 · Speed 1.0.",
+  "## 1. Pengaturan di ElevenLabs",
   "",
-  "## Cara A — satu file per adegan (paling presisi)",
+  "- Model: **Eleven v3** (wajib, karena tag `[ ]` hanya bekerja di v3).",
+  "- Suara: pilih yang hangat dan jelas, cocok untuk iklan; dengarkan dulu contoh kalimat bahasa Indonesia.",
+  "- Stability: **Natural** (atau Creative kalau mau lebih ekspresif).",
+  "- Kalau ada tag yang ikut terbaca, hapus tag itu saja lalu generate ulang.",
   "",
-  "Buat audio tiap baris di bawah, unduh MP3-nya, lalu simpan di `promo/public/voice/` dengan nama file persis seperti tertulis.",
+  "## 2. Teks untuk ditempel (sekali tempel)",
   "",
-  ...scenes.flatMap((s, i) => [
-    `${i + 1}. \`${String(i + 1).padStart(2, "0")}-${s.key}.mp3\``,
-    "",
-    `   ${s.say}`,
-    "",
-  ]),
-  "## Cara B — sekali tempel, satu file",
-  "",
-  "Tempel semua teks di bawah sekaligus (tag `<break>` membuat jeda antar adegan), unduh, lalu simpan sebagai `promo/public/voice/full.mp3`. Skrip memotongnya otomatis di jeda-jeda itu.",
+  "Salin semua teks di kotak ini ke ElevenLabs, generate, unduh MP3-nya, lalu simpan sebagai **`promo/public/voice/full.mp3`**.",
   "",
   "```text",
-  scenes.map((s) => s.say).join('\n<break time="1.2s" />\n'),
+  paste,
   "```",
   "",
-  "Kalau hasil potongannya meleset (jedanya kurang terdengar), pakai Cara A.",
-  "",
-  "## Lalu render",
+  "## 3. Render",
   "",
   "```powershell",
   "cd promo",
   "npm run render",
   "```",
   "",
-  "Hasilnya: `promo/out/myzflow-promo.mp4`. Musik latar opsional: simpan sebagai `promo/public/music.mp3` sebelum render (volumenya otomatis dikecilkan saat ada suara).",
+  "Skrip memotong `full.mp3` per adegan di jeda-jeda `[pause]`, menyesuaikan panjang tiap adegan dengan suaranya, lalu merender `promo/out/myzflow-promo.mp4` lengkap dengan suara dan subtitle. Musik latar opsional: simpan sebagai `promo/public/music.mp3`.",
   "",
-  `## Timeline saat ini (${mode === "estimate" ? "perkiraan, belum ada suara" : mode === "full" ? "dari full.mp3" : "dari file per adegan"})`,
+  "Mau cek dulu sebelum render? `npm run studio` membuka pratinjau di browser.",
   "",
-  "| # | Adegan | Mulai | Durasi | Teks |",
-  "|---|---|---|---|---|",
-  ...timeline.map((x, i) => `| ${i + 1} | ${x.key} | ${t(x.from)} | ${(x.dur / FPS).toFixed(1)} s | ${scenes[i].sub ?? scenes[i].say} |`),
+  `## Timeline video (${mode === "estimate" ? "video sekarang, sebelum ada suara" : mode === "full" ? "mengikuti full.mp3" : "mengikuti file per adegan"})`,
+  "",
+  "| # | Adegan | Mulai | Durasi | Yang dibaca | Subtitle |",
+  "|---|---|---|---|---|---|",
+  ...timeline.map((x, i) => `| ${i + 1} | ${x.key} | ${t(x.from)} | ${(x.dur / FPS).toFixed(1)} s | ${scenes[i].say} | ${scenes[i].sub ?? plain(scenes[i].say)} |`),
   "",
   `Total: ${(from / FPS).toFixed(1)} detik.`,
+  "",
+  "## Cadangan: satu file per adegan",
+  "",
+  "Kalau potongan otomatis dari `full.mp3` meleset (misalnya jeda antar adegan terlalu pendek), buat tiap baris sebagai file sendiri dan simpan di `promo/public/voice/` dengan nama berikut. File per adegan dipakai lebih dulu daripada `full.mp3`.",
+  "",
+  ...scenes.flatMap((sc, i) => [`${i + 1}. \`${String(i + 1).padStart(2, "0")}-${sc.key}.mp3\` — ${sc.say}`]),
   "",
 ].join("\n");
 writeFileSync(path.join(ROOT, "NARASI.md"), md);
