@@ -66,8 +66,8 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
                   {items.map((i) => (
                     <TR key={i.type + i.id}>
                       <TD>
-                        <div className="font-medium">{i.label}</div>
-                        {i.detail && <div className="text-xs text-muted-foreground">{i.detail}</div>}
+                        <div className="font-medium"><T>{i.label}</T></div>
+                        {i.detail && <div className="text-xs text-muted-foreground"><T>{i.detail}</T></div>}
                       </TD>
                       <TD>
                         <Badge>{t(trashTypeLabel[i.type])}</Badge>
@@ -87,7 +87,7 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
                 <li key={i.type + i.id} className="border-b border-border px-4 py-3 last:border-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{i.label}</p>
+                      <p className="truncate text-sm font-medium"><T>{i.label}</T></p>
                       <p className="text-xs text-muted-foreground">
                         {t(trashTypeLabel[i.type])} · {formatDateTime(i.deletedAt, offset, auth.locale)}
                       </p>

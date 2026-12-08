@@ -143,7 +143,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt, offset, auth.locale)}</TD>
                       <TD>
                         <div className="font-medium"><T>{movementTypeLabel[m.type]}</T></div>
-                        {m.reason && <div className="max-w-64 truncate text-xs text-muted-foreground">{m.reason}</div>}
+                        {m.reason && <div className="max-w-64 truncate text-xs text-muted-foreground"><T>{m.reason}</T></div>}
                       </TD>
                       <TD className="text-right num">{m.qtyBefore}</TD>
                       <TD className={`text-right font-medium num ${m.qtyChange > 0 ? "text-success" : "text-danger"}`}>

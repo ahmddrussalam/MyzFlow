@@ -123,12 +123,12 @@ export function Pagination({
   basePath: string;
   params: Record<string, string | undefined>;
 }) {
-  if (pageCount <= 1) return <p className="px-4 py-3 text-xs text-muted-foreground sm:px-5">{total} {" "}<T>{"data"}</T></p>;
+  if (pageCount <= 1) return <p className="px-4 py-3 text-xs text-muted-foreground sm:px-5"><T vars={{ n: total }}>{"{n} data"}</T></p>;
   const link = (p: number) => basePath + buildQuery({ ...params, page: p > 1 ? p : undefined });
   return (
     <div className="no-print flex items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
       <p className="text-xs text-muted-foreground">
-        <T>{"Halaman"}</T>{" "}{page} {" "}<T>{"dari"}</T>{" "}{pageCount} · {total} {" "}<T>{"data"}</T></p>
+        <T vars={{ page, count: pageCount }}>{"Halaman {page} dari {count}"}</T> · <T vars={{ n: total }}>{"{n} data"}</T></p>
       <div className="flex gap-1.5">
         <PageLink href={link(page - 1)} disabled={page <= 1} label={<T>{"Sebelumnya"}</T>}>
           <ChevronLeft className="size-4" />

@@ -99,7 +99,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
           </FilterBar>
         </div>
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-sm sm:px-5">
-          <span className="text-muted-foreground">{data.total} {" "}<T>{"catatan"}</T></span>
+          <span className="text-muted-foreground">{t("{n} catatan", { n: data.total })}</span>
           <span>
             <T>{"Sisa"}</T>{" "}<Money value={data.remaining} className="font-semibold" />
           </span>
@@ -128,7 +128,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
                         <Link href={`${c.base}/${d.id}`} className="font-medium hover:underline">
                           {d.contactName}
                         </Link>
-                        <div className="text-xs text-muted-foreground">{d.docNumber ?? d.note ?? <T>{"Dicatat manual"}</T>}</div>
+                        <div className="text-xs text-muted-foreground">{d.docNumber ?? (d.note ? t(d.note) : t("Dicatat manual"))}</div>
                       </TD>
                       <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(d.occurredAt, offset, auth.locale)}</TD>
                       <TD className={cn("whitespace-nowrap", d.overdue && "font-medium text-danger")}>{d.dueDate ? formatLocalDate(d.dueDate, auth.locale) : "—"}</TD>
@@ -192,7 +192,7 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
             {formatDateTime(debt.occurredAt, offset, auth.locale)}
             {debt.docId && (
               <>
-                {" · dari "}
+                {" · "}{t("dari")}{" "}
                 <Link href={`${c.docBase}/${debt.docId}`} className="text-primary hover:underline">
                   {debt.docNumber}
                 </Link>
@@ -254,7 +254,7 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
                 </div>
               )}
             </dl>
-            {debt.note && <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">{debt.note}</p>}
+            {debt.note && <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">{t(debt.note)}</p>}
           </CardBody>
         </Card>
         <Card>
@@ -279,7 +279,7 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
                       <TD className="whitespace-nowrap">
                         {formatDateTime(p.occurredAt, offset, auth.locale)}
                         {p.voidedAt && <div className="text-xs text-muted-foreground"><T>{"Dibatalkan:"}</T>{" "}{p.voidReason}</div>}
-                        {p.note && !p.voidedAt && <div className="text-xs text-muted-foreground">{p.note}</div>}
+                        {p.note && !p.voidedAt && <div className="text-xs text-muted-foreground">{t(p.note)}</div>}
                       </TD>
                       <TD>{t(paymentMethodLabel[p.method as PaymentMethod])}</TD>
                       <TD className={cn("text-right font-medium", p.voidedAt && "line-through")}>

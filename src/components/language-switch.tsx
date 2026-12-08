@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Languages } from "lucide-react";
-import { useLocale } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
 import { locales, localeNames, type Locale } from "@/i18n/translate";
 import { setLocaleAction } from "@/server/actions/locale";
 import { cn } from "@/lib/utils";
@@ -49,12 +49,13 @@ export function LanguageSwitch({ className, compact }: { className?: string; com
 
 const languageCards: Array<{ id: Locale; flag: string; native: string; note: string }> = [
   { id: "id", flag: "🇮🇩", native: "Bahasa Indonesia", note: "Default untuk pengguna di Indonesia" },
-  { id: "en", flag: "🇬🇧", native: "English", note: "For users outside Indonesia" },
+  { id: "en", flag: "🇬🇧", native: "English", note: "Untuk pengguna di luar Indonesia" },
 ];
 
 /** Large language picker for the Settings page. */
 export function LanguageChoice() {
   const current = useLocale();
+  const { t } = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -84,7 +85,7 @@ export function LanguageChoice() {
             </span>
             <span className="min-w-0">
               <span className={cn("block text-sm font-semibold", on && "text-primary-soft-foreground")}>{l.native}</span>
-              <span className="block text-xs text-muted-foreground">{l.note}</span>
+              <span className="block text-xs text-muted-foreground">{t(l.note)}</span>
             </span>
             {on && <span className="ml-auto size-2.5 shrink-0 rounded-full bg-primary" aria-hidden />}
           </button>

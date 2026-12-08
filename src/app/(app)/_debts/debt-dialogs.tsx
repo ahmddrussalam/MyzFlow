@@ -293,7 +293,7 @@ export function DeleteContactButton({ kind, id, name }: { kind: Kind; id: string
   return (
     <ConfirmAction
       trigger={<Trash2 />}
-      triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": `Hapus ${name}` }}
+      triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": t("Hapus {name}", { name }) }}
       title={t("Hapus {name}?", { name })}
       description={t(kind === "receivable" ? "Dipindahkan ke Sampah. Tidak bisa dihapus bila masih punya piutang yang belum lunas." : "Dipindahkan ke Sampah. Tidak bisa dihapus bila masih punya utang yang belum lunas.")}
       confirmLabel={t("Pindahkan ke Sampah")}

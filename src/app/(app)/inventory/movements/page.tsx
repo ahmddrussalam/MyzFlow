@@ -99,10 +99,10 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                             <div className="max-w-72 truncate text-xs text-muted-foreground">
                               {href ? (
                                 <Link href={href} className="hover:underline">
-                                  {m.reason}
+                                  {t(m.reason)}
                                 </Link>
                               ) : (
-                                m.reason
+                                t(m.reason)
                               )}
                             </div>
                           )}

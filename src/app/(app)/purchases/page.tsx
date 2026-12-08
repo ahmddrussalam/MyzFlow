@@ -60,7 +60,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Se
           </FilterBar>
         </div>
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-sm sm:px-5">
-          <span className="text-muted-foreground">{data.total} {" "}<T>{"pembelian"}</T></span>
+          <span className="text-muted-foreground"><T vars={{ n: data.total }}>{"{n} pembelian"}</T></span>
           <span>
             <T>{"Total"}</T>{" "}<Money value={data.sum} className="font-semibold" />
           </span>

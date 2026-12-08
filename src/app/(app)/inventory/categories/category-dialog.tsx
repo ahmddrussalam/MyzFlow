@@ -81,7 +81,7 @@ export function CategoryRowActions({ category }: { category: { id: string; name:
       />
       <ConfirmAction
         trigger={<Trash2 />}
-        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": `Hapus ${category.name}` }}
+        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": t("Hapus {name}", { name: category.name }) }}
         title={t("Hapus kategori {name}?", { name: category.name })}
         description={t("Kategori yang masih berisi barang tidak bisa dihapus. Kategori kosong dipindahkan ke Sampah.")}
         confirmLabel={t("Hapus")}

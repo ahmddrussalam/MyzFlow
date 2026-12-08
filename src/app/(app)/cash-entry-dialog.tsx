@@ -37,7 +37,6 @@ export function CashEntryDialog({
   const blank = { amount: 0, categoryId: categories[0]?.id ?? "", method: "cash" as PaymentMethod, occurredAt: "", description: "" };
   const [v, setV] = useState(entry ?? blank);
   const { run, pending, fieldErrors } = useAction();
-  const noun = direction === "in" ? "pemasukan" : "pengeluaran";
 
   return (
     <Dialog
@@ -50,12 +49,16 @@ export function CashEntryDialog({
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
-            <Plus /> {" "}{t("Tambah")}{" "}{noun}
+            <Plus /> {direction === "in" ? t("Tambah pemasukan") : t("Tambah pengeluaran")}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent
-        title={entry ? `Edit ${noun}` : `Tambah ${noun}`}
+        title={
+          entry
+            ? direction === "in" ? t("Edit pemasukan") : t("Edit pengeluaran")
+            : direction === "in" ? t("Tambah pemasukan") : t("Tambah pengeluaran")
+        }
         description={
           direction === "out"
             ? t("Belanja stok dicatat lewat menu Pembelian agar stok ikut bertambah.")
@@ -81,7 +84,7 @@ export function CashEntryDialog({
               <Select id="ce-cat" value={v.categoryId} onChange={(e) => setV({ ...v, categoryId: e.target.value })}>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {t(c.name)}
                   </option>
                 ))}
               </Select>
@@ -134,7 +137,7 @@ export function CashEntryRowActions(props: {
       />
       <ConfirmAction
         trigger={<Trash2 />}
-        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": "Hapus" }}
+        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": t("Hapus") }}
         title={t("Hapus catatan ini?")}
         description={t("Catatan dipindahkan ke Sampah dan tidak dihitung di saldo. Bisa dipulihkan kapan saja.")}
         confirmLabel={t("Pindahkan ke Sampah")}

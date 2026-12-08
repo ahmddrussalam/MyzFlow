@@ -135,7 +135,7 @@ export function CashCategoryManager({ categories }: { categories: CashCat[] }) {
               .map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                   <span className="min-w-0">
-                    <span className="block truncate">{c.name}</span>
+                    <span className="block truncate">{t(c.name)}</span>
                     <span className="mt-0.5 flex flex-wrap gap-1">
                       {c.systemKey && <Badge tone="primary">{t("Otomatis")}</Badge>}
                       {c.countsAsRevenue && <Badge tone="success">{t("Pendapatan")}</Badge>}
@@ -147,8 +147,8 @@ export function CashCategoryManager({ categories }: { categories: CashCat[] }) {
                       <CashCategoryDialog direction={dir} category={c} />
                       <ConfirmAction
                         trigger={<Trash2 />}
-                        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": `Hapus ${c.name}` }}
-                        title={t("Hapus kategori {name}?", { name: c.name })}
+                        triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": t("Hapus {name}", { name: t(c.name) }) }}
+                        title={t("Hapus kategori {name}?", { name: t(c.name) })}
                         description={t("Catatan lama tetap memakai nama kategori ini; hanya tidak bisa dipilih lagi.")}
                         confirmLabel={t("Hapus")}
                         action={() => deleteCashCategoryAction(c.id)}
@@ -183,7 +183,7 @@ function CashCategoryDialog({ direction, category }: { direction: "in" | "out"; 
             <Plus /> {" "}{t("Tambah")}</Button>
         )}
       </DialogTrigger>
-      <DialogContent title={category ? t("Edit kategori") : `Kategori ${direction === "in" ? "pemasukan" : "pengeluaran"} baru`}>
+      <DialogContent title={category ? t("Edit kategori") : direction === "in" ? t("Kategori pemasukan baru") : t("Kategori pengeluaran baru")}>
         <div className="space-y-4">
           <Field label={t("Nama")} htmlFor="cc-name" error={fieldErrors.name} required>
             <Input id="cc-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus />

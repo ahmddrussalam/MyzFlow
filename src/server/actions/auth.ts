@@ -16,7 +16,7 @@ import {
 } from "../services/auth";
 import { AppError, type ActionResult } from "../errors";
 import { runAction, toFailure } from "./run";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 
 const DEMO_EMAIL = () => (process.env.DEMO_EMAIL ?? "demo@myzflow.app").toLowerCase();
 
@@ -31,7 +31,7 @@ export async function registerAction(input: unknown): Promise<ActionResult> {
     const db = await getDb();
     const ip = await clientIp();
     await assertCanRegister(db, ip);
-    const { userId } = await registerUser(db, input);
+    const { userId } = await registerUser(db, { ...(input as object), locale: await getLocale() });
     await recordRegistration(db, ip);
     const { token, expiresAt } = await createSession(db, userId);
     await setSessionCookie(token, expiresAt);

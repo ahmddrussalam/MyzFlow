@@ -23,8 +23,29 @@ function fmt(v: unknown): string {
   return String(v);
 }
 
+/** Field names stored in the audit log → label in the UI language. */
+const fieldLabels: Record<string, string> = {
+  amount: "Nominal", note: "Catatan", stockQty: "Stok", name: "Nama", method: "Metode", description: "Keterangan",
+  total: "Total", status: "Status", remaining: "Sisa", number: "Nomor", dueDate: "Jatuh tempo", supplier: "Supplier",
+  reason: "Alasan", phone: "No. HP", items: "Barang", isOperating: "Biaya operasional", countsAsRevenue: "Dihitung pendapatan",
+  category: "Kategori", categoryId: "Kategori", email: "Email", address: "Alamat", sellPrice: "Harga jual", buyPrice: "Harga beli",
+  baseUnit: "Satuan dasar", minStock: "Stok minimum", sku: "Kode", units: "Satuan", paid: "Dibayar", discount: "Diskon",
+  occurredAt: "Waktu", currency: "Mata uang", timezoneOffsetMin: "Zona waktu", dateFormat: "Format tanggal",
+  defaultMinStock: "Stok minimum default", receiptFooter: "Catatan struk", direction: "Arah", contactId: "Kontak",
+};
+
+/** Enum values stored in the audit log → label in the UI language. */
+const valueLabels: Record<string, string> = {
+  completed: "Selesai", voided: "Dibatalkan", open: "Belum lunas", paid: "Lunas", cash: "Tunai", qris: "QRIS",
+  transfer: "Transfer", true: "Ya", false: "Tidak", in: "Masuk", out: "Keluar",
+};
+
 /** Shows only the fields that actually changed between before and after. */
-function Diff({ before, after }: { before: unknown; after: unknown }) {
+function Diff({ before, after, t }: { before: unknown; after: unknown; t: (s: string) => string }) {
+  const show = (v: unknown) => {
+    const text = fmt(v);
+    return valueLabels[text] ? t(valueLabels[text]) : t(text);
+  };
   const b = (before ?? {}) as Record<string, unknown>;
   const a = (after ?? {}) as Record<string, unknown>;
   const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])].filter((k) => fmt(b[k]) !== fmt(a[k]));
@@ -33,11 +54,11 @@ function Diff({ before, after }: { before: unknown; after: unknown }) {
     <dl className="mt-2 grid gap-1 rounded-md bg-muted px-3 py-2 text-xs">
       {keys.slice(0, 8).map((k) => (
         <div key={k} className="grid grid-cols-[110px_1fr] gap-2">
-          <dt className="truncate text-muted-foreground">{k}</dt>
+          <dt className="truncate text-muted-foreground">{fieldLabels[k] ? t(fieldLabels[k]) : k}</dt>
           <dd className="min-w-0 break-words">
-            {k in b && <span className="text-danger line-through decoration-1">{fmt(b[k])}</span>}
+            {k in b && <span className="text-danger line-through decoration-1">{show(b[k])}</span>}
             {k in b && k in a && " → "}
-            {k in a && <span className="text-success">{fmt(a[k])}</span>}
+            {k in a && <span className="text-success">{show(a[k])}</span>}
           </dd>
         </div>
       ))}
@@ -80,13 +101,13 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
                   <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                     <p className="text-sm">
                       <span className="font-medium">{activityLabel(a.action, auth.locale)}</span>
-                      {a.entityLabel && <span className="text-muted-foreground"> · {a.entityLabel}</span>}
+                      {a.entityLabel && <span className="text-muted-foreground"> · {t(a.entityLabel)}</span>}
                     </p>
                     <p className="shrink-0 text-xs text-muted-foreground">
                       {a.userName ?? <T>{"Sistem"}</T>} · {formatDateTime(a.createdAt, offset, auth.locale)}
                     </p>
                   </div>
-                  <Diff before={a.before} after={a.after} />
+                  <Diff before={a.before} after={a.after} t={t} />
                 </div>
               </li>
             ))}

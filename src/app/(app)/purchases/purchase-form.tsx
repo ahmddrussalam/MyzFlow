@@ -131,7 +131,7 @@ export function PurchaseForm({
             {lines.length > 0 && unpaid !== 0 && (
               <div className={cn("rounded-md p-3 text-sm", unpaid < 0 ? "bg-danger-soft text-danger" : "border border-warning/40 bg-warning-soft/50")}>
                 {unpaid < 0 ? (
-                  "Pembayaran melebihi total pembelian."
+                  t("Pembayaran melebihi total pembelian.")
                 ) : (
                   <div className="space-y-3">
                     <p>

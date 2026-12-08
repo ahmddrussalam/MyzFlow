@@ -7,6 +7,8 @@ import { createCategory, createProduct } from "@/server/services/inventory";
 import { updatePreferences } from "@/server/services/settings";
 import { createSale } from "@/server/services/sales";
 import { createTestDb } from "./helpers";
+import { eq } from "drizzle-orm";
+import { cashCategories } from "@/server/db/schema";
 
 describe("money in IDR and USD", () => {
   it("formats minor units per currency", () => {
@@ -41,6 +43,16 @@ describe("translation", () => {
     expect(translate("en", 'Kategori "Rokok" sudah ada')).toBe('Category "Rokok" already exists');
   });
 
+  it("translates text the system writes into the ledgers, but leaves user text alone", () => {
+    expect(translate("en", "Penjualan INV-20261208-0001")).toBe("Sale INV-20261208-0001");
+    expect(translate("en", "Pembelian PO-20261208-0001 – CV Maju")).toBe("Purchase PO-20261208-0001 – CV Maju");
+    expect(translate("en", "Bayar piutang – Bu Sari")).toBe("Receivable payment – Bu Sari");
+    expect(translate("en", "Batal INV-1: Dikoreksi")).toBe("Void INV-1: Corrected");
+    expect(translate("en", "Listrik – Rp 50.000")).toBe("Electricity – Rp 50.000");
+    expect(translate("en", "{n} catatan", { n: 4 })).toBe("4 records");
+    expect(translate("en", "Penjualan kemarin sore")).toBe("Penjualan kemarin sore");
+  });
+
   it("falls back to Indonesian instead of showing nothing", () => {
     expect(translate("en", "Teks yang belum diterjemahkan")).toBe("Teks yang belum diterjemahkan");
   });
@@ -73,6 +85,14 @@ describe("store currency", () => {
     await expect(
       createSale(ctx, { items: [{ productId: cola.id, unitName: "can", qty: 1, unitPrice: 125 }], payments: [{ method: "cash", amount: 500 }] }),
     ).rejects.toThrow("($5.00) melebihi total ($1.25)");
+  });
+
+  it("an English sign-up gets English default cash categories; system ones stay translatable", async () => {
+    const { storeId } = await registerUser(h.db, { name: "Ann", email: "ann@shop.test", password: "secret-123", storeName: "Ann's", locale: "en" });
+    const names = (await h.db.select({ name: cashCategories.name }).from(cashCategories).where(eq(cashCategories.storeId, storeId))).map((r) => r.name);
+    expect(names).toContain("Electricity");
+    expect(names).toContain("Penjualan"); // system category: stored once, shown via t()
+    expect(names).not.toContain("Listrik");
   });
 
   it("currency can change while the store is empty, and is locked once there is data", async () => {

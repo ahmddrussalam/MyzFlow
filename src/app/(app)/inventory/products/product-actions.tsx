@@ -134,7 +134,7 @@ function StockAdjustDialog({ product }: Props) {
             />
           </Field>
           <div className={cn("rounded-md px-3 py-2 text-sm", after < 0 ? "bg-danger-soft text-danger" : "bg-muted")}>
-            {t("Stok setelah perubahan:")}{" "}<b className="num">{after < 0 ? "tidak cukup" : formatQty(after, product.baseUnit, product.units)}</b>
+            {t("Stok setelah perubahan:")}{" "}<b className="num">{after < 0 ? t("tidak cukup") : formatQty(after, product.baseUnit, product.units)}</b>
           </div>
           <p className="text-xs text-muted-foreground">
             {t("Barang dari supplier sebaiknya dicatat lewat menu")}{" "}<b>{t("Pembelian")}</b> {" "}{t("agar uang keluar & utang ikut tercatat.")}</p>

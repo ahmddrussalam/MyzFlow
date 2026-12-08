@@ -45,9 +45,9 @@ export default async function CategoriesPage() {
               </div>
               {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}
               <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
-                <Badge>{c.productCount} {" "}<T>{"barang"}</T></Badge>
-                {c.lowCount > 0 && <Badge tone="warning">{c.lowCount} {" "}<T>{"menipis"}</T></Badge>}
-                {c.outCount > 0 && <Badge tone="danger">{c.outCount} {" "}<T>{"habis"}</T></Badge>}
+                <Badge><T vars={{ n: c.productCount }}>{"{n} barang"}</T></Badge>
+                {c.lowCount > 0 && <Badge tone="warning"><T vars={{ n: c.lowCount }}>{"{n} menipis"}</T></Badge>}
+                {c.outCount > 0 && <Badge tone="danger"><T vars={{ n: c.outCount }}>{"{n} habis"}</T></Badge>}
               </div>
             </Card>
           ))}

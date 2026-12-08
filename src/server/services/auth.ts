@@ -1,3 +1,4 @@
+import { translate } from "@/i18n/translate";
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, count, eq, gt, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -29,6 +30,8 @@ export const registerSchema = z.object({
   password,
   storeName: z.string().trim().min(2, "Nama toko minimal 2 karakter").max(80),
   currency: z.enum(["IDR", "USD"], { error: "Mata uang tidak valid" }).default("IDR"),
+  /** Language of the default (editable) cash categories. System categories are always translated on display. */
+  locale: z.enum(["id", "en"]).default("id"),
 });
 
 export const loginSchema = z.object({
@@ -91,7 +94,7 @@ async function createAccount(db: Db, input: z.output<typeof registerSchema>, pas
       DEFAULT_CASH_CATEGORIES.map((c) => ({
         storeId: store.id,
         direction: c.direction,
-        name: c.name,
+        name: c.systemKey ? c.name : translate(input.locale, c.name),
         systemKey: c.systemKey ?? null,
         countsAsRevenue: c.countsAsRevenue ?? false,
         isOperating: c.isOperating ?? false,

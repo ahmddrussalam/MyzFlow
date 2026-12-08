@@ -223,7 +223,7 @@ function CategoryList({ title, rows, tone }: { title: React.ReactNode; rows: Arr
         <ul className="space-y-1.5 text-sm">
           {rows.map((r) => (
             <li key={r.name} className="flex justify-between gap-2">
-              <span className="min-w-0 text-muted-foreground">{r.name}</span>
+              <span className="min-w-0 text-muted-foreground"><T>{r.name}</T></span>
               <Money value={r.total} className={tone} />
             </li>
           ))}

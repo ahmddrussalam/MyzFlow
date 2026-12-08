@@ -63,7 +63,7 @@ export async function CashBookPage({
                   <option value="">{t("Semua kategori")}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {t(c.name)}
                     </option>
                   ))}
                 </Select>
@@ -84,9 +84,9 @@ export async function CashBookPage({
           </FilterBar>
         </div>
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-sm sm:px-5">
-          <span className="text-muted-foreground">{data.total} {" "}<T>{"catatan"}</T></span>
+          <span className="text-muted-foreground">{t("{n} catatan", { n: data.total })}</span>
           <span>
-            <T>{"Total"}</T>{" "}{isIn ? "pemasukan" : "pengeluaran"}{" "}
+            {isIn ? t("Total pemasukan") : t("Total pengeluaran")}{" "}
             <Money value={data.sum} className={isIn ? "font-semibold text-success" : "font-semibold text-danger"} />
           </span>
         </div>
@@ -113,7 +113,7 @@ export async function CashBookPage({
                       <TR key={e.id}>
                         <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(e.occurredAt, offset, auth.locale)}</TD>
                         <TD>
-                          <div className="font-medium">{e.categoryName}</div>
+                          <div className="font-medium">{t(e.categoryName)}</div>
                           {e.sourceType !== "manual" && (
                             <Badge tone="primary" className="mt-0.5">
                               <T>{"Otomatis ·"}</T>{" "}{t(cashSourceLabel[e.sourceType])}
@@ -123,10 +123,10 @@ export async function CashBookPage({
                         <TD className="max-w-80 truncate text-muted-foreground">
                           {href ? (
                             <Link href={href} className="hover:underline">
-                              {e.description}
+                              {t(e.description ?? "")}
                             </Link>
                           ) : (
-                            e.description ?? "—"
+                            (e.description ? t(e.description) : "—")
                           )}
                         </TD>
                         <TD>{t(paymentMethodLabel[e.method as PaymentMethod])}</TD>
@@ -161,11 +161,11 @@ export async function CashBookPage({
                 <ListRow
                   key={e.id}
                   href={sourceHref(e.sourceType, e.sourceId, e.sourceParentId) ?? undefined}
-                  title={e.categoryName}
+                  title={t(e.categoryName)}
                   meta={
                     <>
                       {formatDateTime(e.occurredAt, offset, auth.locale)} · {t(paymentMethodLabel[e.method as PaymentMethod])}
-                      {e.description && <span className="block truncate">{e.description}</span>}
+                      {e.description && <span className="block truncate">{t(e.description)}</span>}
                     </>
                   }
                   right={<Money value={e.amount} />}

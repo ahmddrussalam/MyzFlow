@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                     <Link href={d.href} className="flex items-center justify-between gap-3 rounded-md hover:underline">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">
-                          {d.kind} · {d.contactName}
+                          <T>{d.kind}</T> · {d.contactName}
                         </span>
                         <span className="text-xs text-muted-foreground">{d.dueDate ? formatLocalDate(d.dueDate, auth.locale) : ""}</span>
                       </span>

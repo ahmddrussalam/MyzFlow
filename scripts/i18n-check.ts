@@ -20,6 +20,7 @@ for (const file of [...globSync("src/**/*.tsx"), ...globSync("src/**/*.ts")]) {
   if (file.includes("i18n")) continue;
   const src = readFileSync(file, "utf8");
   for (const m of src.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) add(unescape(m[1]));
+  for (const m of src.matchAll(/\)\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g)) add(unescape(m[1]));
   for (const m of src.matchAll(/<T>\{"((?:[^"\\]|\\.)*)"\}<\/T>/g)) add(unescape(m[1]));
   // every literal inside t( … ? "a" : "b" … ), including nested ternaries
   for (const m of src.matchAll(/\bt\(([^()]*\?[^()]*)[,)]/g)) {
@@ -28,7 +29,7 @@ for (const file of [...globSync("src/**/*.tsx"), ...globSync("src/**/*.ts")]) {
 }
 
 // 2. Label tables rendered through t()/<T>
-const labelFiles = ["src/lib/labels.ts", "src/lib/units.ts", "src/server/services/trash.ts", "src/components/app-shell/nav.ts", "src/components/tour.tsx", "src/components/period-filter.tsx", "src/app/(app)/inventory/products/product-actions.tsx", "src/app/(app)/_debts/debt-pages.tsx", "src/app/(app)/reports/[kind]/page.tsx", "src/app/(auth)/layout.tsx", "src/app/(app)/about/page.tsx"];
+const labelFiles = ["src/app/(app)/activity/page.tsx", "src/lib/labels.ts", "src/lib/units.ts", "src/server/services/trash.ts", "src/components/app-shell/nav.ts", "src/components/tour.tsx", "src/components/period-filter.tsx", "src/app/(app)/inventory/products/product-actions.tsx", "src/app/(app)/_debts/debt-pages.tsx", "src/app/(app)/reports/[kind]/page.tsx", "src/app/(auth)/layout.tsx", "src/app/(app)/about/page.tsx"];
 for (const file of labelFiles) {
   const src = readFileSync(file, "utf8");
   for (const m of src.matchAll(/(?:label|title|body|desc|short|listTab|search|empty|contactsEmpty|contactTab|contactCol|note):\s*"((?:[^"\\]|\\.)*)"/g)) add(unescape(m[1]));
@@ -53,10 +54,11 @@ for (const file of globSync("src/server/**/*.ts")) {
   for (const m of src.matchAll(/(?:message|amount|email|name|categoryId|customerId|supplierId|payments|discount|occurredAt|currency|currentPassword|confirmPassword|sku|contactId):\s*"((?:[^"\\]|\\.)*)"/g)) add(unescape(m[1]));
 }
 
-const ignore = new Set(["MyzFlow", "IDR", "USD"]);
+// English enum values and identifiers that the label tables use as keys, plus unit names (store data).
+const ignore = new Set(["MyzFlow", "IDR", "USD", "add", "all", "cash", "completed", "created", "customer", "decreased", "id", "in", "increased", "name", "number", "open", "opening", "out", "paid", "receivable", "restored", "sale", "table", "tabs", "update", "updated", "void", "voided", "dus"]);
 const CODE_TOKEN = /(?:^|\s)(?:px|py|p|rounded|border|text|bg|shadow|absolute|rgb|dialog)[-(]/;
 const looksLikeCode = (k: string) =>
-  /^[a-z_.:/-]+$/.test(k) || k.startsWith("/") || k.includes("${") || CODE_TOKEN.test(k) || k === "set null" || k === "dd/MM/yyyy";
+  /^[a-z]*[_.:/][a-z_.:/-]*$/.test(k) || /^[a-z]+-[a-z-]+$/.test(k) || k.startsWith("/") || k.includes("${") || CODE_TOKEN.test(k) || k === "set null" || k === "dd/MM/yyyy";
 const all = [...keys].filter((k) => !ignore.has(k) && !looksLikeCode(k)).sort();
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify(all, null, 1));

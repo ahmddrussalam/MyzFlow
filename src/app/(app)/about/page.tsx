@@ -69,7 +69,7 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <p className="mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">© {years} {" "}<T>{"m7ynzla. All rights reserved."}</T></p>
+          <p className="mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">© {years} m7ynzla. All rights reserved.</p>
         </CardBody>
       </Card>
     </div>

@@ -67,7 +67,7 @@ export function ContactPicker({
                 loading={pending} disabled={pending || !name.trim()}
                 onClick={() =>
                   run(() => createContactAction(kind, { name, phone: phone || null }), {
-                    success: `${kind === "customer" ? t("Pelanggan") : t("Supplier")} ditambahkan`,
+                    success: kind === "customer" ? t("Pelanggan ditambahkan") : t("Supplier ditambahkan"),
                     onSuccess: (c) => {
                       setList((l) => [...l, c].sort((a, b) => a.name.localeCompare(b.name)));
                       onChange(c.id);

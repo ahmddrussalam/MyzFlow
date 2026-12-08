@@ -200,7 +200,7 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 npm test
 ```
 
-68 tests in 5 files, run against a fresh in-memory Postgres with the real migrations:
+70 tests in 5 files, run against a fresh in-memory Postgres with the real migrations:
 
 - **`tests/business.test.ts`** follows the scenario list from the spec: categories and products with units, opening stock, adjustments, selling in mixed units, stock decreasing, overselling refused with nothing half-written, manual income/expenses and the resulting balance, system categories refused in manual entries, credit sales, partial payment, overpayment refused, settlement, voiding payments then the sale, old receivables without cash effect, purchases on credit with weighted-average cost, purchase voids, daily/weekly/monthly/yearly reports (omzet, COGS, gross/net profit, cash flow), delete → trash → restore → purge, purge refused for products with history, sale correction (and a failed correction leaving the original intact), stock-equals-ledger reconciliation for every product, the audit log, input validation, and isolation between two stores.
 - **`tests/auth.test.ts`**: password hashing, registration, duplicate email (including different letter case and two simultaneous sign-ups), "account not found" before sign-up, wrong vs right password, lockout after 5 failed attempts, one store per account, sessions, and password change signing out other devices.

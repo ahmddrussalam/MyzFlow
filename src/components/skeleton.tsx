@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { T } from "@/i18n/client";
 
 /** Placeholder block that pulses while data loads. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
@@ -9,7 +10,7 @@ export function Skeleton({ className, style }: { className?: string; style?: Rea
 export function LoadingLabel({ text = "Memuat data…" }: { text?: string }) {
   return (
     <p role="status" aria-live="polite" className="sr-only">
-      {text}
+      <T>{text}</T>
     </p>
   );
 }
