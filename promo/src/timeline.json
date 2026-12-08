@@ -1,33 +1,33 @@
 {
   "fps": 30,
-  "durationInFrames": 3016,
+  "durationInFrames": 2821,
   "mode": "estimate",
   "music": null,
   "scenes": [
     {
       "key": "hook",
       "from": 0,
-      "dur": 316,
+      "dur": 294,
       "voiceAt": 18,
-      "speech": 9.143,
+      "speech": 8.4,
       "voice": null,
       "clip": null
     },
     {
       "key": "intro",
-      "from": 316,
-      "dur": 214,
+      "from": 294,
+      "dur": 202,
       "voiceAt": 11,
-      "speech": 6,
+      "speech": 5.6,
       "voice": null,
       "clip": null
     },
     {
       "key": "demo",
-      "from": 530,
-      "dur": 192,
+      "from": 496,
+      "dur": 181,
       "voiceAt": 11,
-      "speech": 5.5,
+      "speech": 5.133,
       "voice": null,
       "clip": {
         "start": 0,
@@ -36,10 +36,10 @@
     },
     {
       "key": "tour",
-      "from": 722,
-      "dur": 198,
+      "from": 677,
+      "dur": 187,
       "voiceAt": 11,
-      "speech": 5.714,
+      "speech": 5.333,
       "voice": null,
       "clip": {
         "start": 3.267,
@@ -48,10 +48,10 @@
     },
     {
       "key": "dashboard",
-      "from": 920,
-      "dur": 233,
+      "from": 864,
+      "dur": 219,
       "voiceAt": 11,
-      "speech": 6.857,
+      "speech": 6.4,
       "voice": null,
       "clip": {
         "start": 7.761,
@@ -60,10 +60,10 @@
     },
     {
       "key": "cashier",
-      "from": 1153,
-      "dur": 269,
+      "from": 1083,
+      "dur": 249,
       "voiceAt": 11,
-      "speech": 8.071,
+      "speech": 7.4,
       "voice": null,
       "clip": {
         "start": 11.85,
@@ -72,10 +72,10 @@
     },
     {
       "key": "saved",
-      "from": 1422,
-      "dur": 243,
+      "from": 1332,
+      "dur": 221,
       "voiceAt": 11,
-      "speech": 7.214,
+      "speech": 6.467,
       "voice": null,
       "clip": {
         "start": 21.359,
@@ -84,10 +84,10 @@
     },
     {
       "key": "stock",
-      "from": 1665,
-      "dur": 258,
+      "from": 1553,
+      "dur": 243,
       "voiceAt": 11,
-      "speech": 7.714,
+      "speech": 7.2,
       "voice": null,
       "clip": {
         "start": 25.781,
@@ -96,10 +96,10 @@
     },
     {
       "key": "debts",
-      "from": 1923,
-      "dur": 241,
+      "from": 1796,
+      "dur": 227,
       "voiceAt": 11,
-      "speech": 7.143,
+      "speech": 6.667,
       "voice": null,
       "clip": {
         "start": 33.722,
@@ -108,10 +108,10 @@
     },
     {
       "key": "reports",
-      "from": 2164,
-      "dur": 243,
+      "from": 2023,
+      "dur": 229,
       "voiceAt": 11,
-      "speech": 7.214,
+      "speech": 6.733,
       "voice": null,
       "clip": {
         "start": 38.941,
@@ -120,10 +120,10 @@
     },
     {
       "key": "extras",
-      "from": 2407,
-      "dur": 226,
+      "from": 2252,
+      "dur": 213,
       "voiceAt": 11,
-      "speech": 6.643,
+      "speech": 6.2,
       "voice": null,
       "clip": {
         "start": 44.766,
@@ -132,19 +132,19 @@
     },
     {
       "key": "mobile",
-      "from": 2633,
-      "dur": 154,
+      "from": 2465,
+      "dur": 143,
       "voiceAt": 11,
-      "speech": 4,
+      "speech": 3.6,
       "voice": null,
       "clip": null
     },
     {
       "key": "cta",
-      "from": 2787,
-      "dur": 229,
+      "from": 2608,
+      "dur": 213,
       "voiceAt": 11,
-      "speech": 6.5,
+      "speech": 5.933,
       "voice": null,
       "clip": null
     }

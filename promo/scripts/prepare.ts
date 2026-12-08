@@ -17,8 +17,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const PUB = path.join(ROOT, "public");
 const FPS = 30;
 const AUDIO = /\.(mp3|wav|m4a|aac|ogg|flac)$/i;
-/** Speaking speed used for estimates (characters per second, ElevenLabs Indonesian ≈ 14). */
-const CPS = 14;
+/** Speaking speed used for estimates (characters per second, ElevenLabs Indonesian ≈ 15). */
+const CPS = 15;
 
 function findFfmpeg(): string {
   if (process.env.FFMPEG) return process.env.FFMPEG;
@@ -130,7 +130,7 @@ const TAIL = 0.55;
 let from = 0;
 const timeline = scenes.map((s, i) => {
   const v = voices[i];
-  const speech = v ? v.len : plain(s.say).length / CPS;
+  const speech = v ? v.len : s.say.length / CPS;
   const lead = i === 0 ? 0.6 : LEAD;
   const seconds = Math.max(2.8, lead + speech + (s.kind === "card" ? TAIL + 0.25 : TAIL));
   const dur = Math.round(seconds * FPS);
@@ -158,22 +158,20 @@ const t = (f: number) => {
   const s = f / FPS;
   return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 };
-const paste = scenes.map((sc) => sc.say).join("\n\n[pause]\n\n");
+const paste = scenes.map((sc) => sc.tts ?? sc.say).join("\n\n");
 const md = [
-  "# Narasi video promo MyzFlow — ElevenLabs v3",
+  "# Narasi video promo MyzFlow — ElevenLabs (otomatis)",
   "",
   "> Dibuat otomatis oleh `npm run prepare-timeline` dari `src/narration.ts` (ubah teksnya di sana).",
   "",
-  "Teks di dalam `[ ]` adalah **tag suara ElevenLabs v3**: mengatur gaya bicara (`[excited]`, `[curious]`, `[sighs]`, …) dan jeda (`[pause]`). Tag ini **tidak dibaca** dan **tidak muncul di subtitle**. Beberapa kata sengaja ditulis sesuai bunyinya (*kiuris* = QRIS, *pe-de-ef* = PDF, *hape* = HP, *myzflow titik vercel titik app*); subtitle tetap menampilkan tulisan aslinya.",
+  "Cara **otomatis**: suara dimasukkan saat render. Kalau kamu menaruh suara sendiri di CapCut, pakai **TRANSKRIP.md** (berisi `[mulai – selesai]` per kalimat).",
   "",
-  "**Suara dan subtitle otomatis sinkron.** Saat render, panjang tiap adegan mengikuti audio kamu, lalu suara diletakkan di awal adegannya dan subtitle menyala kata demi kata mengikuti suara itu.",
+  "Beberapa kata sengaja ditulis sesuai bunyinya (*kiuris* = QRIS, *pe-de-ef* = PDF, *hape* = HP, *myzflow titik vercel titik app*); subtitle tetap menampilkan tulisan aslinya.",
   "",
   "## 1. Pengaturan di ElevenLabs",
   "",
-  "- Model: **Eleven v3** (wajib, karena tag `[ ]` hanya bekerja di v3).",
   "- Suara: pilih yang hangat dan jelas, cocok untuk iklan; dengarkan dulu contoh kalimat bahasa Indonesia.",
-  "- Stability: **Natural** (atau Creative kalau mau lebih ekspresif).",
-  "- Kalau ada tag yang ikut terbaca, hapus tag itu saja lalu generate ulang.",
+  "- Stability ±45 · Similarity ±75 · Speed 1.0.",
   "",
   "## 2. Teks untuk ditempel (sekali tempel)",
   "",
@@ -190,7 +188,7 @@ const md = [
   "npm run render",
   "```",
   "",
-  "Skrip memotong `full.mp3` per adegan di jeda-jeda `[pause]`, menyesuaikan panjang tiap adegan dengan suaranya, lalu merender `promo/out/myzflow-promo.mp4` lengkap dengan suara dan subtitle. Musik latar opsional: simpan sebagai `promo/public/music.mp3`.",
+  "Skrip memotong `full.mp3` per adegan di jeda antar paragraf, menyesuaikan panjang tiap adegan dengan suaranya, lalu merender `promo/out/myzflow-promo.mp4` lengkap dengan suara dan subtitle. Musik latar opsional: simpan sebagai `promo/public/music.mp3`.",
   "",
   "Mau cek dulu sebelum render? `npm run studio` membuka pratinjau di browser.",
   "",
@@ -198,7 +196,7 @@ const md = [
   "",
   "| # | Adegan | Mulai | Durasi | Yang dibaca | Subtitle |",
   "|---|---|---|---|---|---|",
-  ...timeline.map((x, i) => `| ${i + 1} | ${x.key} | ${t(x.from)} | ${(x.dur / FPS).toFixed(1)} s | ${scenes[i].say} | ${scenes[i].sub ?? plain(scenes[i].say)} |`),
+  ...timeline.map((x, i) => `| ${i + 1} | ${x.key} | ${t(x.from)} | ${(x.dur / FPS).toFixed(1)} s | ${scenes[i].tts ?? scenes[i].say} | ${scenes[i].sub ?? plain(scenes[i].say)} |`),
   "",
   `Total: ${(from / FPS).toFixed(1)} detik.`,
   "",
@@ -206,7 +204,7 @@ const md = [
   "",
   "Kalau potongan otomatis dari `full.mp3` meleset (misalnya jeda antar adegan terlalu pendek), buat tiap baris sebagai file sendiri dan simpan di `promo/public/voice/` dengan nama berikut. File per adegan dipakai lebih dulu daripada `full.mp3`.",
   "",
-  ...scenes.flatMap((sc, i) => [`${i + 1}. \`${String(i + 1).padStart(2, "0")}-${sc.key}.mp3\` — ${sc.say}`]),
+  ...scenes.flatMap((sc, i) => [`${i + 1}. \`${String(i + 1).padStart(2, "0")}-${sc.key}.mp3\` — ${sc.tts ?? sc.say}`]),
   "",
 ].join("\n");
 writeFileSync(path.join(ROOT, "NARASI.md"), md);
@@ -233,7 +231,7 @@ const lines: Line[] = [];
 timeline.forEach((x, i) => {
   const sc = scenes[i];
   const shown = sc.sub ?? plain(sc.say);
-  const spoken = split(plain(sc.say));
+  const spoken = split(plain(sc.tts ?? sc.say));
   const at = (x.from + x.voiceAt) / FPS;
   const timed = timeWords(shown, x.speech);
   timed.forEach((st, j) =>

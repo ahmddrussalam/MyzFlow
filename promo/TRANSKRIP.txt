@@ -1,27 +1,26 @@
-[00:00.60 – 00:01.67] Jualan rame...
-[00:01.67 – 00:03.89] tapi catatan masih berantakan?
-[00:03.89 – 00:09.74] Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas.
-[00:10.90 – 00:12.22] Kenalin, MyzFlow!
-[00:12.22 – 00:16.90] Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi.
-[00:18.03 – 00:18.71] Mau coba?
-[00:18.71 – 00:23.53] Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar.
-[00:24.43 – 00:28.33] Pertama kali masuk, tur singkat langsung memandu kamu.
-[00:28.33 – 00:30.15] Bisa dilewati kapan saja.
-[00:31.03 – 00:37.89] Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat.
-[00:38.80 – 00:42.46] Di kasir, cari barang, pilih satuannya, lalu bayar.
-[00:42.46 – 00:44.46] Tunai, kiuris, atau campuran.
-[00:44.46 – 00:46.87] Kembaliannya dihitung otomatis.
-[00:47.77 – 00:51.55] Begitu disimpan, stok dan kas langsung ter-apdet.
-[00:51.55 – 00:54.98] Struknya siap dicetak, atau disimpan jadi pe-de-ef.
-[00:55.87 – 00:59.98] Satu barang bisa dijual per butir, per kilo, atau per tray.
-[00:59.98 – 01:03.58] Stoknya tetap akurat, lengkap dengan riwayatnya.
-[01:04.47 – 01:07.12] Penjualan bon otomatis jadi piutang.
-[01:07.12 – 01:11.61] Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat.
-[01:12.50 – 01:14.76] Laporan harian sampai tahunan:
-[01:14.76 – 01:17.95] omzet, laba kotor, laba bersih, dan arus kas.
-[01:17.95 – 01:19.71] Tinggal ekspor ke Excel.
-[01:20.60 – 01:27.24] Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar.
-[01:28.13 – 01:32.13] Jalan di laptop maupun hape, tanpa perlu instal apa pun.
-[01:33.27 – 01:34.04] MyzFlow...
-[01:34.04 – 01:36.08] Toko rapi, untung jelas!
-[01:36.08 – 01:39.77] Coba gratis sekarang di myzflow titik vercel titik app.
+[00:00.60 – 00:03.53] Jualan rame, tapi catatan masih berantakan?
+[00:03.53 – 00:09.00] Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas.
+[00:10.17 – 00:11.39] Kenalin, MyzFlow.
+[00:11.39 – 00:15.77] Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi.
+[00:16.90 – 00:17.53] Mau coba?
+[00:17.53 – 00:22.03] Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar.
+[00:22.93 – 00:26.57] Pertama kali masuk, tur singkat langsung memandu kamu.
+[00:26.57 – 00:28.27] Bisa dilewati kapan saja.
+[00:29.17 – 00:35.57] Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat.
+[00:36.47 – 00:39.82] Di kasir, cari barang, pilih satuannya, lalu bayar.
+[00:39.82 – 00:41.65] Tunai, kiuris, atau campuran.
+[00:41.65 – 00:43.87] Kembaliannya dihitung otomatis.
+[00:44.77 – 00:48.15] Begitu disimpan, stok dan kas langsung ter-apdet.
+[00:48.15 – 00:51.23] Struknya siap dicetak, atau disimpan jadi pe-de-ef.
+[00:52.13 – 00:55.97] Satu barang bisa dijual per butir, per kilo, atau per tray.
+[00:55.97 – 00:59.33] Stoknya tetap akurat, lengkap dengan riwayatnya.
+[01:00.23 – 01:02.71] Penjualan bon otomatis jadi piutang.
+[01:02.71 – 01:06.90] Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat.
+[01:07.80 – 01:09.91] Laporan harian sampai tahunan:
+[01:09.91 – 01:12.89] omzet, laba kotor, laba bersih, dan arus kas.
+[01:12.89 – 01:14.53] Tinggal ekspor ke Excel.
+[01:15.43 – 01:21.63] Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar.
+[01:22.53 – 01:26.13] Jalan di laptop maupun hape, tanpa perlu instal apa pun.
+[01:27.30 – 01:28.01] MyzFlow.
+[01:28.01 – 01:29.87] Toko rapi, untung jelas.
+[01:29.87 – 01:33.23] Coba gratis sekarang di myzflow titik vercel titik app.

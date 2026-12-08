@@ -1,107 +1,103 @@
 1
-00:00:00,600 --> 00:00:01,671
-Jualan rame...
+00:00:00,600 --> 00:00:03,528
+Jualan rame, tapi catatan masih berantakan?
 
 2
-00:00:01,671 --> 00:00:03,895
-tapi catatan masih berantakan?
-
-3
-00:00:03,895 --> 00:00:09,743
+00:00:03,528 --> 00:00:09,000
 Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas.
 
-4
-00:00:10,900 --> 00:00:12,215
-Kenalin, MyzFlow!
+3
+00:00:10,167 --> 00:00:11,394
+Kenalin, MyzFlow.
 
-5
-00:00:12,215 --> 00:00:16,900
+4
+00:00:11,394 --> 00:00:15,767
 Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi.
 
-6
-00:00:18,033 --> 00:00:18,710
+5
+00:00:16,900 --> 00:00:17,532
 Mau coba?
 
-7
-00:00:18,710 --> 00:00:23,533
+6
+00:00:17,532 --> 00:00:22,033
 Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar.
 
-8
-00:00:24,433 --> 00:00:28,325
+7
+00:00:22,933 --> 00:00:26,566
 Pertama kali masuk, tur singkat langsung memandu kamu.
 
-9
-00:00:28,325 --> 00:00:30,147
+8
+00:00:26,566 --> 00:00:28,266
 Bisa dilewati kapan saja.
 
-10
-00:00:31,033 --> 00:00:37,890
+9
+00:00:29,167 --> 00:00:35,567
 Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat.
 
-11
-00:00:38,800 --> 00:00:42,461
+10
+00:00:36,467 --> 00:00:39,823
 Di kasir, cari barang, pilih satuannya, lalu bayar.
 
-12
-00:00:42,461 --> 00:00:44,458
+11
+00:00:39,823 --> 00:00:41,654
 Tunai, QRIS, atau campuran.
 
-13
-00:00:44,458 --> 00:00:46,871
+12
+00:00:41,654 --> 00:00:43,867
 Kembaliannya dihitung otomatis.
 
-14
-00:00:47,767 --> 00:00:51,545
+13
+00:00:44,767 --> 00:00:48,154
 Begitu disimpan, stok dan kas langsung ter-update.
 
-15
-00:00:51,545 --> 00:00:54,981
+14
+00:00:48,154 --> 00:00:51,234
 Struknya siap dicetak, atau disimpan jadi PDF.
 
-16
-00:00:55,867 --> 00:00:59,975
+15
+00:00:52,133 --> 00:00:55,968
 Satu barang bisa dijual per butir, per kilo, atau per tray.
 
-17
-00:00:59,975 --> 00:01:03,581
+16
+00:00:55,968 --> 00:00:59,333
 Stoknya tetap akurat, lengkap dengan riwayatnya.
 
-18
-00:01:04,467 --> 00:01:07,125
+17
+00:01:00,233 --> 00:01:02,714
 Penjualan bon otomatis jadi piutang.
 
-19
-00:01:07,125 --> 00:01:11,610
+18
+00:01:02,714 --> 00:01:06,900
 Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat.
 
-20
-00:01:12,500 --> 00:01:14,765
+19
+00:01:07,800 --> 00:01:09,914
 Laporan harian sampai tahunan:
 
-21
-00:01:14,765 --> 00:01:17,952
+20
+00:01:09,914 --> 00:01:12,889
 omzet, laba kotor, laba bersih, dan arus kas.
 
-22
-00:01:17,952 --> 00:01:19,714
+21
+00:01:12,889 --> 00:01:14,533
 Tinggal ekspor ke Excel.
 
-23
-00:01:20,600 --> 00:01:27,243
+22
+00:01:15,433 --> 00:01:21,633
 Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar.
 
-24
-00:01:28,133 --> 00:01:32,133
+23
+00:01:22,533 --> 00:01:26,133
 Jalan di laptop maupun HP, tanpa perlu instal apa pun.
 
-25
-00:01:33,267 --> 00:01:34,043
+24
+00:01:27,300 --> 00:01:28,008
 MyzFlow.
 
-26
-00:01:34,043 --> 00:01:36,080
+25
+00:01:28,008 --> 00:01:29,868
 Toko rapi, untung jelas.
 
-27
-00:01:36,080 --> 00:01:39,767
+26
+00:01:29,868 --> 00:01:33,233
 Coba gratis sekarang di myzflow.vercel.app
