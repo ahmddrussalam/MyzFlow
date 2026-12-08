@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { parseLocalDate, toLocalDateString } from "@/lib/dates";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { toBaseQty } from "@/lib/units";
 import { computeSaleTotals } from "@/lib/sale-math";
 import { cashEntries, customers, productUnits, products, saleItems, sales, users } from "../db/schema";
@@ -98,14 +98,14 @@ export async function createSale(ctx: ServiceCtx, rawInput: unknown, opts: { rep
     if (totals.total < 0) throw new AppError("Diskon transaksi melebihi subtotal", { discount: "Terlalu besar" });
     if (totals.paid > totals.total) {
       throw new AppError(
-        `Jumlah dibayar (${formatRupiah(totals.paid)}) melebihi total (${formatRupiah(totals.total)}). Kembalian tidak perlu dicatat.`,
+        `Jumlah dibayar (${formatMoney(totals.paid, tx.currency)}) melebihi total (${formatMoney(totals.total, tx.currency)}). Kembalian tidak perlu dicatat.`,
         { payments: "Melebihi total" },
       );
     }
     let customer: { id: string; name: string } | null = null;
     if (input.customerId) customer = await assertActiveContact(tx, "customer", input.customerId);
     if (totals.remaining > 0 && !customer) {
-      throw new AppError(`Masih kurang ${formatRupiah(totals.remaining)}. Pilih pelanggan untuk mencatatnya sebagai piutang.`, {
+      throw new AppError(`Masih kurang ${formatMoney(totals.remaining, tx.currency)}. Pilih pelanggan untuk mencatatnya sebagai piutang.`, {
         customerId: "Wajib untuk penjualan bon",
       });
     }
@@ -188,7 +188,7 @@ export async function createSale(ctx: ServiceCtx, rawInput: unknown, opts: { rep
       action: opts.replacesSaleId ? "sale.corrected" : "sale.created",
       entityType: "sale",
       entityId: sale.id,
-      entityLabel: `${number} – ${formatRupiah(totals.total)}`,
+      entityLabel: `${number} – ${formatMoney(totals.total, tx.currency)}`,
       after: {
         total: totals.total,
         paid: totals.paid,
@@ -241,7 +241,7 @@ export async function voidSale(ctx: ServiceCtx, id: string, rawInput: unknown, {
         action: "sale.voided",
         entityType: "sale",
         entityId: id,
-        entityLabel: `${sale.number} – ${formatRupiah(sale.total)}`,
+        entityLabel: `${sale.number} – ${formatMoney(sale.total, tx.currency)}`,
         before: { status: "completed" },
         after: { status: "voided", reason },
       });

@@ -4,11 +4,11 @@
 
 MyzFlow is a responsive full-stack web app for Indonesian small shops (toko kelontong, sembako, small retail). One app, one backend and one database serve the phone at the counter and the laptop at home: a sale recorded on a phone shows up on the laptop immediately.
 
-It covers sales (with a cashier screen), purchasing, inventory with multi-level units, the cash book, customer credit (*piutang*), supplier debt (*utang*), financial reports, an audit log and a recoverable trash. The UI is in Bahasa Indonesia; the code and docs are in English.
+It covers sales (with a cashier screen), purchasing, inventory with multi-level units, the cash book, customer credit (*piutang*), supplier debt (*utang*), financial reports, an audit log and a recoverable trash. The UI is available in **Bahasa Indonesia and English** (switch any time, defaults to the browser language), and a store can keep its books in **Rupiah (IDR) or US Dollar (USD)**. The code and docs are in English.
 
 **🔗 Live demo: [myzflow.vercel.app](https://myzflow.vercel.app)**: click **"Coba dengan akun demo"** on the login page (shared demo store; data may be reset). A skippable guided tour starts on the first visit.
 
-📖 **User guide (Bahasa Indonesia):** [docs/PANDUAN.md](docs/PANDUAN.md), also available in the app under **Panduan**.
+📖 **User guide:** [English](docs/GUIDE.md) · [Bahasa Indonesia](docs/PANDUAN.md), also available in the app under **Guide / Panduan**.
 
 > Built by **m7ynzla** as a portfolio project. The full requirements audit and every design decision are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
@@ -46,12 +46,15 @@ It covers sales (with a cashier screen), purchasing, inventory with multi-level 
 | **Trash** | Soft-deleted master data and manual entries, with restore and permanent delete (refused when history still needs the row). |
 | **Activity log** | Who did what, when, with the changed fields before → after. |
 | **Settings** | Store profile, time zone (WIB/WITA/WIT), receipt footer, income/expense categories, profile, password, theme, JSON backup and CSV exports. |
-| **Onboarding** | Skippable 11-step guided tour (spotlight + cards, navigates across pages, keyboard: ← → Esc) that starts once for the demo account; in-app user guide (Panduan) generated from the same source as `docs/PANDUAN.md`. |
+| **Onboarding** | Skippable 11-step guided tour (spotlight + cards, navigates across pages, keyboard: ← → Esc) that starts once for the demo account; in-app user guide generated from the same source as `docs/PANDUAN.md` and `docs/GUIDE.md`. |
+| **Language & currency** | Indonesian / English UI (cookie, falls back to `Accept-Language`), English guide and tour, localized dates. Rupiah or US Dollar per store, chosen at sign-up and locked once the store has data. |
+| **Settings** | Split into tabs: Language, Account & security, App theme, Other settings (store profile, preferences, cash categories, export). |
 | **UX** | Loading skeletons, top progress bar, button spinners, subtle motion (off with reduced motion), light and dark mode (saved per device), collapsible sidebar, mobile drawer and bottom tab bar, card lists instead of tables on phones, installable as a PWA. |
 
 ### Money rules (the part that is easy to get wrong)
 
 - **Omzet ≠ profit.** Omzet is the value of sales; cash in is money actually received; COGS (HPP) is frozen per sale line at the moment of sale; gross profit = omzet − COGS; estimated net profit = gross profit + other revenue − operating expenses.
+- **Money is an integer in the smallest unit**: whole rupiah for IDR, cents for USD. No floats anywhere.
 - **Every rupiah exists once.** All money movements live in one `cash_entries` ledger. A sale paid by QRIS is one entry; a credit sale creates a receivable and *no* cash; the later payment is the cash entry. Manual entries cannot use the system categories ("Penjualan", "Pembelian stok"…), which prevents double counting.
 - **Balances are never stored.** Cash balance is always `SUM(in) − SUM(out)`. Stock is cached on the product but only changes together with an `inventory_movements` row, and the tests check that the cache always equals the ledger.
 - Change given back to a customer is not income. Buying stock is not an expense (it becomes COGS when sold). Owner's capital is not revenue.
@@ -185,7 +188,8 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Create the demo store (`-- --reset` to rebuild it) |
 | `npm run db:users` | List accounts and their stores (never prints password hashes) |
-| `npm run docs:guide` | Regenerate `docs/PANDUAN.md` from `src/lib/guide.ts` |
+| `npm run docs:guide` | Regenerate `docs/PANDUAN.md` and `docs/GUIDE.md` from `src/lib/guide.ts` |
+| `npm run i18n:check` | List UI text missing an English translation |
 | `npm run screenshots` | Regenerate the README screenshots (dev server must be running) |
 
 > PGlite is a single-process database: stop `npm run dev` before running `db:migrate` or `db:seed` against the local database.
@@ -196,11 +200,12 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 npm test
 ```
 
-61 tests in 4 files, run against a fresh in-memory Postgres with the real migrations:
+68 tests in 5 files, run against a fresh in-memory Postgres with the real migrations:
 
 - **`tests/business.test.ts`** follows the scenario list from the spec: categories and products with units, opening stock, adjustments, selling in mixed units, stock decreasing, overselling refused with nothing half-written, manual income/expenses and the resulting balance, system categories refused in manual entries, credit sales, partial payment, overpayment refused, settlement, voiding payments then the sale, old receivables without cash effect, purchases on credit with weighted-average cost, purchase voids, daily/weekly/monthly/yearly reports (omzet, COGS, gross/net profit, cash flow), delete → trash → restore → purge, purge refused for products with history, sale correction (and a failed correction leaving the original intact), stock-equals-ledger reconciliation for every product, the audit log, input validation, and isolation between two stores.
 - **`tests/auth.test.ts`**: password hashing, registration, duplicate email (including different letter case and two simultaneous sign-ups), "account not found" before sign-up, wrong vs right password, lockout after 5 failed attempts, one store per account, sessions, and password change signing out other devices.
 - **`tests/security.test.ts`**: CSV formula injection, password spraying by IP, sign-up limits, no plain-text passwords or session tokens at rest, and a second store attempting every write and read path.
+- **`tests/i18n-currency.test.ts`**: IDR/USD formatting and parsing, translations and message patterns, a USD store end to end, and the currency lock.
 - **`tests/lib.test.ts`**: money formatting, unit conversion, cart arithmetic and change, and time-zone-correct periods (late-evening sales, Monday weeks, leap years, invalid dates).
 
 Responsive layout, light/dark mode and the main flows (register, login, demo login, cashier with change, sale detail, receipt) were checked by hand in a browser at 375 px (mobile) and 1280 px (desktop), plus an automated pass that loads 20 pages at 375 px and fails on horizontal overflow. There are no automated end-to-end browser tests yet (see below).
@@ -267,7 +272,7 @@ Honest list of what v1 does **not** do yet (also in [PROJECT_SPEC.md](PROJECT_SP
 - **Restore from backup** is not implemented; the JSON backup can be downloaded but must be restored by an admin.
 - **Images** (product photos, store logo, expense receipts) need object storage and are not implemented.
 - **One user per store.** The schema has `store_members.role` for staff accounts and multiple stores, but there is no UI for inviting staff or switching stores.
-- **Rupiah only.** The currency setting is display-only.
+- **Two currencies, no conversion.** A store uses IDR or USD; there are no exchange rates between stores.
 - Voiding a purchase returns stock but does not rewind the weighted-average cost.
 - PDF export uses the browser's print dialog ("Save as PDF") rather than a generated file.
 - Online only: the PWA can be installed but does not work offline, by design (stock and cash must stay consistent with the server).

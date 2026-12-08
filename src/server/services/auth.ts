@@ -28,6 +28,7 @@ export const registerSchema = z.object({
   email,
   password,
   storeName: z.string().trim().min(2, "Nama toko minimal 2 karakter").max(80),
+  currency: z.enum(["IDR", "USD"], { error: "Mata uang tidak valid" }).default("IDR"),
 });
 
 export const loginSchema = z.object({
@@ -85,7 +86,7 @@ async function createAccount(db: Db, input: z.output<typeof registerSchema>, pas
       .returning({ id: users.id });
     const [store] = await tx.insert(stores).values({ name: input.storeName }).returning({ id: stores.id });
     await tx.insert(storeMembers).values({ storeId: store.id, userId: user.id, role: "owner" });
-    await tx.insert(storeSettings).values({ storeId: store.id });
+    await tx.insert(storeSettings).values({ storeId: store.id, currency: input.currency });
     await tx.insert(cashCategories).values(
       DEFAULT_CASH_CATEGORIES.map((c) => ({
         storeId: store.id,

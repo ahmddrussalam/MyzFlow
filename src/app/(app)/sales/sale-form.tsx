@@ -18,12 +18,14 @@ import { MoneyInput, useAction } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/form-controls";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { computeSaleTotals, settleChange } from "@/lib/sale-math";
 import { formatQty, toBaseQty } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import { correctSaleAction, createSaleAction } from "@/server/actions/transactions";
 
+import { useT } from "@/i18n/client";
+import { useCurrency } from "@/components/currency";
 export interface SaleFormInitial {
   lines: Omit<CartLine, "key">[];
   discount: number;
@@ -50,6 +52,8 @@ export function SaleForm({
   correctingId?: string;
   nowLocal: string;
 }) {
+  const { t } = useT();
+  const currency = useCurrency();
   const router = useRouter();
   const { run, pending, fieldErrors } = useAction();
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -112,12 +116,12 @@ export function SaleForm({
     };
     if (correctingId) {
       run(() => correctSaleAction(correctingId, input), {
-        success: "Transaksi dikoreksi",
+        success: t("Transaksi dikoreksi"),
         onSuccess: (d) => router.push(`/sales/${d.id}`),
       });
     } else {
       run(() => createSaleAction(input), {
-        success: settled.change ? `Tersimpan. Kembalian ${formatRupiah(settled.change)}` : "Penjualan tersimpan",
+        success: settled.change ? t("Tersimpan. Kembalian {amount}", { amount: formatMoney(settled.change, currency) }) : t("Penjualan tersimpan"),
         onSuccess: (d) => router.push(`/sales/${d.id}`),
       });
     }
@@ -127,7 +131,7 @@ export function SaleForm({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4">
         <Card data-tour="picker">
-          <CardHeader title="Pilih barang" description="Ketuk barang untuk menambah ke keranjang." />
+          <CardHeader title={t("Pilih barang")} description={t("Ketuk barang untuk menambah ke keranjang.")} />
           <CardBody>
             <ProductPicker products={products} onPick={addProduct} priceOf={(p) => p.sellPrice} />
           </CardBody>
@@ -136,13 +140,12 @@ export function SaleForm({
 
       <div className="space-y-4">
         <Card>
-          <CardHeader title={`Keranjang (${lines.length})`} />
+          <CardHeader title={t("Keranjang ({n})", { n: lines.length })} />
           <CardBody className="pt-3">
             {lines.length === 0 ? (
               <div className="flex flex-col items-center py-8 text-center text-sm text-muted-foreground">
                 <ShoppingCart className="mb-2 size-6" />
-                Belum ada barang.
-              </div>
+                {t("Belum ada barang.")}</div>
             ) : (
               <ul className="space-y-3">
                 {lines.map((l) => {
@@ -156,7 +159,7 @@ export function SaleForm({
                           <p className="truncate text-sm font-medium">{p.name}</p>
                           <p className={cn("text-xs", stockIssues.has(p.id) ? "text-danger" : "text-muted-foreground")}>
                             {stockIssues.has(p.id) && <TriangleAlert className="mr-1 inline size-3" />}
-                            Stok {formatQty(p.stockQty, p.baseUnit, p.units)}
+                            {t("Stok")}{" "}{formatQty(p.stockQty, p.baseUnit, p.units)}
                           </p>
                         </div>
                         <RemoveButton onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
@@ -173,10 +176,10 @@ export function SaleForm({
                         />
                       </div>
                       <div className="mt-2 grid grid-cols-2 gap-2">
-                        <MoneyInput value={l.unitPrice} onChange={(unitPrice) => update(l.key, { unitPrice })} aria-label="Harga satuan" className="h-9" />
-                        <MoneyInput value={l.discount} onChange={(d) => update(l.key, { discount: d })} aria-label="Diskon baris" placeholder="Diskon" className="h-9" />
+                        <MoneyInput value={l.unitPrice} onChange={(unitPrice) => update(l.key, { unitPrice })} aria-label={t("Harga satuan")} className="h-9" />
+                        <MoneyInput value={l.discount} onChange={(d) => update(l.key, { discount: d })} aria-label={t("Diskon baris")} placeholder={t("Diskon")} className="h-9" />
                       </div>
-                      <p className={cn("mt-2 text-right text-sm font-semibold num", sub < 0 && "text-danger")}>{formatRupiah(sub)}</p>
+                      <p className={cn("mt-2 text-right text-sm font-semibold num", sub < 0 && "text-danger")}>{formatMoney(sub, currency)}</p>
                     </li>
                   );
                 })}
@@ -189,42 +192,42 @@ export function SaleForm({
           <CardBody className="space-y-4">
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="num">{formatRupiah(totals.subtotal)}</dd>
+                <dt className="text-muted-foreground">{t("Subtotal")}</dt>
+                <dd className="num">{formatMoney(totals.subtotal, currency)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted-foreground">Diskon transaksi</dt>
+                <dt className="text-muted-foreground">{t("Diskon transaksi")}</dt>
                 <dd className="w-40">
-                  <MoneyInput value={discount} onChange={setDiscount} aria-label="Diskon transaksi" className="h-9" />
+                  <MoneyInput value={discount} onChange={setDiscount} aria-label={t("Diskon transaksi")} className="h-9" />
                 </dd>
               </div>
               <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
-                <dt>Total</dt>
-                <dd className={cn("num", totals.total < 0 && "text-danger")}>{formatRupiah(totals.total)}</dd>
+                <dt>{t("Total")}</dt>
+                <dd className={cn("num", totals.total < 0 && "text-danger")}>{formatMoney(totals.total, currency)}</dd>
               </div>
             </dl>
 
             <div>
-              <p className="mb-2 text-[13px] font-medium">Pembayaran</p>
+              <p className="mb-2 text-[13px] font-medium">{t("Pembayaran")}</p>
               <PaymentsEditor payments={payments} onChange={setPayments} due={totals.total} />
               {fieldErrors.payments && <p className="mt-1 text-xs text-danger">{fieldErrors.payments}</p>}
             </div>
 
             {change > 0 && (
               <div className="flex justify-between rounded-md bg-success-soft px-3 py-2 text-sm text-success">
-                <span>Kembalian</span>
-                <b className="num">{formatRupiah(change)}</b>
+                <span>{t("Kembalian")}</span>
+                <b className="num">{formatMoney(change, currency)}</b>
               </div>
             )}
             {unpaid > 0 && lines.length > 0 && (
               <div className="space-y-3 rounded-md border border-warning/40 bg-warning-soft/50 p-3">
                 <p className="text-sm">
-                  Kurang <b className="num">{formatRupiah(unpaid)}</b> → dicatat sebagai <b>piutang</b>.
+                  {t("Kurang")}{" "}<b className="num">{formatMoney(unpaid, currency)}</b> {" "}{t("→ dicatat sebagai")}{" "}<b>{t("piutang")}</b>.
                 </p>
-                <Field label="Pelanggan" htmlFor="customer" error={fieldErrors.customerId} required>
+                <Field label={t("Pelanggan")} htmlFor="customer" error={fieldErrors.customerId} required>
                   <ContactPicker id="customer" kind="customer" contacts={customers} value={customerId} onChange={setCustomerId} error={fieldErrors.customerId} />
                 </Field>
-                <Field label="Jatuh tempo" htmlFor="due" hint="Opsional, untuk pengingat">
+                <Field label={t("Jatuh tempo")} htmlFor="due" hint={t("Opsional, untuk pengingat")}>
                   <Input id="due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                 </Field>
               </div>
@@ -232,14 +235,13 @@ export function SaleForm({
 
             {!showDetails ? (
               <button type="button" className="text-[13px] text-primary hover:underline" onClick={() => setShowDetails(true)}>
-                + Catatan / ubah tanggal
-              </button>
+                {t("+ Catatan / ubah tanggal")}</button>
             ) : (
               <div className="space-y-3">
-                <Field label="Catatan" htmlFor="note">
+                <Field label={t("Catatan")} htmlFor="note">
                   <Textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
                 </Field>
-                <Field label="Waktu transaksi" htmlFor="occurredAt" error={fieldErrors.occurredAt} hint="Kosongkan untuk waktu sekarang">
+                <Field label={t("Waktu transaksi")} htmlFor="occurredAt" error={fieldErrors.occurredAt} hint={t("Kosongkan untuk waktu sekarang")}>
                   <Input id="occurredAt" type="datetime-local" max={nowLocal} value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} />
                 </Field>
               </div>
@@ -251,9 +253,9 @@ export function SaleForm({
               loading={pending} disabled={pending || lines.length === 0 || totals.total < 0 || stockIssues.size > 0 || lines.some((l) => l.qty <= 0)}
               onClick={submit}
             >
-              {pending ? "Menyimpan…" : correctingId ? "Simpan koreksi" : `Simpan penjualan · ${formatRupiah(totals.total)}`}
+              {pending ? t("Menyimpan…") : correctingId ? t("Simpan koreksi") : t("Simpan penjualan · {amount}", { amount: formatMoney(totals.total, currency) })}
             </Button>
-            {stockIssues.size > 0 && <p className="text-center text-xs text-danger">Ada barang yang stoknya tidak cukup.</p>}
+            {stockIssues.size > 0 && <p className="text-center text-xs text-danger">{t("Ada barang yang stoknya tidak cukup.")}</p>}
           </CardBody>
         </Card>
       </div>
@@ -268,9 +270,9 @@ export function SaleForm({
             onClick={() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth" })}
           >
             <span className="text-sm">
-              {lines.reduce((a, l) => a + l.qty, 0)} barang · <b className="num">{formatRupiah(totals.total)}</b>
+              {lines.reduce((a, l) => a + l.qty, 0)} {" "}{t("barang ·")}{" "}<b className="num">{formatMoney(totals.total, currency)}</b>
             </span>
-            <span className="text-sm font-medium">Bayar ↓</span>
+            <span className="text-sm font-medium">{t("Bayar ↓")}</span>
           </button>
         </div>
       )}

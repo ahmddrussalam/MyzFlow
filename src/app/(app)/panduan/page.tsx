@@ -6,7 +6,11 @@ import { StartTourButton } from "@/components/tour";
 import { Card } from "@/components/ui/card";
 import { guideIntro, guideSections } from "@/lib/guide";
 
-export const metadata: Metadata = { title: "Panduan Penggunaan" };
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Panduan Penggunaan") };
+}
 
 /** Renders the guide's only markup: **bold**. */
 function Rich({ text }: { text: string }) {
@@ -25,28 +29,29 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-export default function GuidePage() {
+export default async function GuidePage() {
+  const t = await getT();
   return (
     <>
-      <PageHeader title="Panduan Penggunaan" description={guideIntro} actions={<StartTourButton />} />
+      <PageHeader title={<T>{"Panduan Penggunaan"}</T>} description={t(guideIntro)} actions={<StartTourButton />} />
 
       {/* Phones: jump chips. Desktop: sticky table of contents. */}
-      <nav aria-label="Daftar isi panduan" className="-mx-3 mb-4 flex gap-2 overflow-x-auto px-3 pb-1 lg:hidden">
+      <nav aria-label={t("Daftar isi panduan")} className="-mx-3 mb-4 flex gap-2 overflow-x-auto px-3 pb-1 lg:hidden">
         {guideSections.map((s) => (
           <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] whitespace-nowrap">
-            {s.title}
+            {t(s.title)}
           </a>
         ))}
       </nav>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <nav aria-label="Daftar isi" className="hidden lg:block">
+        <nav aria-label={t("Daftar isi")} className="hidden lg:block">
           <ol className="sticky top-24 space-y-0.5 text-sm">
             {guideSections.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="flex gap-2 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
                   <span className="w-4 shrink-0 text-right num">{i + 1}</span>
-                  {s.title}
+                  {t(s.title)}
                 </a>
               </li>
             ))}
@@ -61,8 +66,8 @@ export default function GuidePage() {
                   {i + 1}
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold tracking-tight">{s.title}</h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{s.summary}</p>
+                  <h2 className="text-lg font-semibold tracking-tight">{t(s.title)}</h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t(s.summary)}</p>
                 </div>
               </div>
 
@@ -74,9 +79,9 @@ export default function GuidePage() {
                         {j + 1}
                       </span>
                       <div>
-                        <p className="text-sm font-medium">{step.title}</p>
+                        <p className="text-sm font-medium">{t(step.title)}</p>
                         <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                          <Rich text={step.body} />
+                          <Rich text={t(step.body)} />
                         </p>
                       </div>
                     </li>
@@ -90,7 +95,7 @@ export default function GuidePage() {
                     <li key={j} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
                       <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
                       <span>
-                        <Rich text={p} />
+                        <Rich text={t(p)} />
                       </span>
                     </li>
                   ))}
@@ -101,7 +106,7 @@ export default function GuidePage() {
                 <p className="mt-5 flex gap-2.5 rounded-md bg-primary-soft px-3.5 py-3 text-sm text-primary-soft-foreground">
                   <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>
-                    <Rich text={s.tip} />
+                    <Rich text={t(s.tip)} />
                   </span>
                 </p>
               )}
@@ -114,7 +119,7 @@ export default function GuidePage() {
                       href={l.href}
                       className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted"
                     >
-                      {l.label} <ArrowRight className="size-3.5" aria-hidden />
+                      {t(l.label)} <ArrowRight className="size-3.5" aria-hidden />
                     </Link>
                   ))}
                 </div>

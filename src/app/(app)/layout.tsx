@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { AppShell, SIDEBAR_COOKIE } from "@/components/app-shell/app-shell";
+import { CurrencyProvider } from "@/components/currency";
+import { isCurrency } from "@/lib/money";
 import { requireAuth } from "@/server/auth/session";
 import { debtSummary } from "@/server/services/debts";
 import { getInventorySummary } from "@/server/services/reports";
@@ -12,7 +14,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     debtSummary(auth.ctx, "payable"),
     cookies(),
   ]);
+  const currency = isCurrency(auth.settings.currency) ? auth.settings.currency : "IDR";
   return (
+    <CurrencyProvider currency={currency}>
     <AppShell
       user={{ name: auth.user.name, email: auth.user.email }}
       storeName={auth.store.name}
@@ -30,5 +34,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
+    </CurrencyProvider>
   );
 }

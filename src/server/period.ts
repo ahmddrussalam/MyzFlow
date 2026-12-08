@@ -1,4 +1,4 @@
-import { resolvePeriod, type PeriodPreset } from "@/lib/dates";
+import { resolvePeriod, type DateLocale, type PeriodPreset } from "@/lib/dates";
 
 const presets = new Set<PeriodPreset>(["today", "week", "month", "year", "custom"]);
 
@@ -7,7 +7,8 @@ export function periodFromParams(
   params: Record<string, string | undefined>,
   fallback: PeriodPreset,
   offsetMin: number,
+  locale: DateLocale = "id",
 ) {
   const preset = presets.has(params.period as PeriodPreset) ? (params.period as PeriodPreset) : fallback;
-  return resolvePeriod(preset, { offsetMin, from: params.from, to: params.to });
+  return resolvePeriod(preset, { offsetMin, from: params.from, to: params.to, locale });
 }

@@ -1,6 +1,6 @@
 import { and, count, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import {
   cashCategories,
   cashEntries,
@@ -113,7 +113,7 @@ export async function listTrash(ctx: ServiceCtx, type?: TrashType): Promise<Tras
             .map((r) => ({
               type: (r.direction === "in" ? "income" : "expense") as TrashType,
               id: r.id,
-              label: `${r.label} – ${formatRupiah(r.amount)}`,
+              label: `${r.label} – ${formatMoney(r.amount, ctx.currency)}`,
               detail: r.description,
               deletedAt: r.deletedAt!,
               deletedBy: r.deletedBy,
@@ -202,7 +202,7 @@ export async function restoreFromTrash(ctx: ServiceCtx, rawInput: unknown) {
           )
           .returning({ amount: cashEntries.amount });
         if (!row) throw new AppError("Data tidak ada di Sampah");
-        label = formatRupiah(row.amount);
+        label = formatMoney(row.amount, tx.currency);
         break;
       }
     }
@@ -301,7 +301,7 @@ export async function purgeFromTrash(ctx: ServiceCtx, rawInput: unknown) {
           )
           .returning({ amount: cashEntries.amount });
         if (!row) throw new AppError("Data tidak ada di Sampah");
-        label = formatRupiah(row.amount);
+        label = formatMoney(row.amount, tx.currency);
         break;
       }
     }

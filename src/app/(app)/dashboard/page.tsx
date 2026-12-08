@@ -22,20 +22,26 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formatDate, formatDateTime, formatLocalDate } from "@/lib/dates";
 import { activityLabel, paymentMethodLabel } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/units";
 import { readParams, type SearchParams } from "@/lib/utils";
 import { requireAuth } from "@/server/auth/session";
 import { periodFromParams } from "@/server/period";
 import { getDashboard } from "@/server/services/reports";
 
-export const metadata: Metadata = { title: "Dashboard" };
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Dashboard") };
+}
 
 export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getT();
   const auth = await requireAuth();
   const params = await readParams(searchParams);
   const offset = auth.settings.timezoneOffsetMin;
-  const period = periodFromParams(params, "month", offset);
+  const fm = (v: number) => formatMoney(v, auth.currency);
+  const period = periodFromParams(params, "month", offset, auth.locale);
   const { report, balance, inventory, recentSales, recentActivity } = await getDashboard(auth.ctx, period);
   const r = report;
   const dueItems = [
@@ -46,7 +52,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   return (
     <>
       <PageHeader
-        title="Dashboard"
+        title={<T>{"Dashboard"}</T>}
         description={`${auth.store.name} · ${period.label}`}
         actions={
           <div data-tour="period">
@@ -55,42 +61,42 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         }
       />
 
-      <section data-tour="stats" aria-label="Ringkasan keuangan" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section data-tour="stats" aria-label={t("Ringkasan keuangan")} className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
-          label="Saldo kas"
+          label={<T>{"Saldo kas"}</T>}
           value={<Money value={balance.total} />}
           icon={Wallet}
           tone="primary"
-          hint={`Tunai ${formatRupiah(balance.byMethod.cash)} · Non-tunai ${formatRupiah(balance.byMethod.transfer + balance.byMethod.qris)}`}
+          hint={t("Tunai {cash} · Non-tunai {other}", { cash: fm(balance.byMethod.cash), other: fm(balance.byMethod.transfer + balance.byMethod.qris) })}
         />
         <StatCard
-          label="Total penjualan"
+          label={<T>{"Total penjualan"}</T>}
           value={<Money value={r.omzet} />}
           icon={ShoppingCart}
-          hint={`${r.salesCount} transaksi · laba kotor ${formatRupiah(r.grossProfit)}`}
+          hint={t("{n} transaksi · laba kotor {amount}", { n: r.salesCount, amount: fm(r.grossProfit) })}
           href="/sales"
         />
-        <StatCard label="Total pemasukan" value={<Money value={r.cashIn} />} icon={ArrowDownLeft} tone="success" hint="Uang yang benar-benar diterima" href="/income" />
-        <StatCard label="Total pengeluaran" value={<Money value={r.cashOut} />} icon={ArrowUpRight} tone="danger" hint="Uang yang benar-benar dibayar" href="/expenses" />
+        <StatCard label={<T>{"Total pemasukan"}</T>} value={<Money value={r.cashIn} />} icon={ArrowDownLeft} tone="success" hint={<T>{"Uang yang benar-benar diterima"}</T>} href="/income" />
+        <StatCard label={<T>{"Total pengeluaran"}</T>} value={<Money value={r.cashOut} />} icon={ArrowUpRight} tone="danger" hint={<T>{"Uang yang benar-benar dibayar"}</T>} href="/expenses" />
       </section>
 
-      <section aria-label="Ringkasan toko" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total piutang" value={<Money value={r.receivable.remaining} />} icon={WalletCards} hint={`${r.receivable.count} bon belum lunas`} href="/receivables" />
-        <StatCard label="Total utang" value={<Money value={r.payable.remaining} />} icon={HandCoins} hint={`${r.payable.count} tagihan supplier`} href="/payables" />
-        <StatCard label="Jumlah produk" value={inventory.products} icon={Package} hint={`Nilai stok ${formatRupiah(inventory.stockValue)}`} href="/inventory/products" />
-        <StatCard label="Stok menipis" value={inventory.low} icon={TriangleAlert} tone={inventory.low ? "warning" : "neutral"} href="/inventory/low-stock" />
-        <StatCard label="Stok habis" value={inventory.out} icon={PackageX} tone={inventory.out ? "danger" : "neutral"} href="/inventory/out-of-stock" />
+      <section aria-label={t("Ringkasan toko")} className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <StatCard label={<T>{"Total piutang"}</T>} value={<Money value={r.receivable.remaining} />} icon={WalletCards} hint={t("{n} bon belum lunas", { n: r.receivable.count })} href="/receivables" />
+        <StatCard label={<T>{"Total utang"}</T>} value={<Money value={r.payable.remaining} />} icon={HandCoins} hint={t("{n} tagihan supplier", { n: r.payable.count })} href="/payables" />
+        <StatCard label={<T>{"Jumlah produk"}</T>} value={inventory.products} icon={Package} hint={t("Nilai stok {amount}", { amount: fm(inventory.stockValue) })} href="/inventory/products" />
+        <StatCard label={<T>{"Stok menipis"}</T>} value={inventory.low} icon={TriangleAlert} tone={inventory.low ? "warning" : "neutral"} href="/inventory/low-stock" />
+        <StatCard label={<T>{"Stok habis"}</T>} value={inventory.out} icon={PackageX} tone={inventory.out ? "danger" : "neutral"} href="/inventory/out-of-stock" />
       </section>
 
       <section className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Pemasukan & pengeluaran" description={`Arus kas bersih ${formatRupiah(r.netCash)}`} />
+          <CardHeader title={<T>{"Pemasukan & pengeluaran"}</T>} description={t("Arus kas bersih {amount}", { amount: fm(r.netCash) })} />
           <CardBody className="pt-2">
             <CashFlowChart data={r.series} />
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Penjualan" description={`${r.salesCount} transaksi · omzet ${formatRupiah(r.omzet)}`} />
+          <CardHeader title={<T>{"Penjualan"}</T>} description={t("{n} transaksi · omzet {amount}", { n: r.salesCount, amount: fm(r.omzet) })} />
           <CardBody className="pt-2">
             <SalesChart data={r.series} />
           </CardBody>
@@ -99,10 +105,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
       <section className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader title="Perlu perhatian" description="Stok menipis & jatuh tempo ≤ 3 hari" />
+          <CardHeader title={<T>{"Perlu perhatian"}</T>} description={<T>{"Stok menipis & jatuh tempo ≤ 3 hari"}</T>} />
           <CardBody className="pt-3">
             {inventory.lowList.length === 0 && dueItems.length === 0 ? (
-              <EmptyState icon={BellRing} title="Semua aman" description="Tidak ada stok menipis atau tagihan jatuh tempo." className="py-8" />
+              <EmptyState icon={BellRing} title={<T>{"Semua aman"}</T>} description={<T>{"Tidak ada stok menipis atau tagihan jatuh tempo."}</T>} className="py-8" />
             ) : (
               <ul className="space-y-2.5 text-sm">
                 {dueItems.map((d) => (
@@ -112,11 +118,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                         <span className="block truncate font-medium">
                           {d.kind} · {d.contactName}
                         </span>
-                        <span className="text-xs text-muted-foreground">{d.dueDate ? formatLocalDate(d.dueDate) : ""}</span>
+                        <span className="text-xs text-muted-foreground">{d.dueDate ? formatLocalDate(d.dueDate, auth.locale) : ""}</span>
                       </span>
                       <span className="shrink-0 text-right">
                         <Money value={d.remaining} className="block text-[13px]" />
-                        <Badge tone={d.overdue ? "danger" : "warning"}>{d.overdue ? "Lewat tempo" : "Segera"}</Badge>
+                        <Badge tone={d.overdue ? "danger" : "warning"}>{d.overdue ? <T>{"Lewat tempo"}</T> : <T>{"Segera"}</T>}</Badge>
                       </span>
                     </Link>
                   </li>
@@ -129,7 +135,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                         <span className="text-xs text-muted-foreground">{p.categoryName}</span>
                       </span>
                       <Badge tone={p.stockQty === 0 ? "danger" : "warning"} className="num">
-                        {p.stockQty === 0 ? "Habis" : formatQty(p.stockQty, p.baseUnit)}
+                        {p.stockQty === 0 ? <T>{"Habis"}</T> : formatQty(p.stockQty, p.baseUnit)}
                       </Badge>
                     </Link>
                   </li>
@@ -140,10 +146,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </Card>
 
         <Card>
-          <CardHeader title="Produk terlaris" description={period.label} />
+          <CardHeader title={<T>{"Produk terlaris"}</T>} description={period.label} />
           <CardBody className="pt-3">
             {r.topProducts.length === 0 ? (
-              <EmptyState icon={Trophy} title="Belum ada penjualan" className="py-8" />
+              <EmptyState icon={Trophy} title={<T>{"Belum ada penjualan"}</T>} className="py-8" />
             ) : (
               <ol className="space-y-3 text-sm">
                 {r.topProducts.map((p, i) => (
@@ -151,7 +157,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold num">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{p.name}</span>
-                      <span className="text-xs text-muted-foreground num">Terjual {formatQty(p.qty, p.baseUnit)}</span>
+                      <span className="text-xs text-muted-foreground num"><T>{"Terjual"}</T>{" "}{formatQty(p.qty, p.baseUnit)}</span>
                     </span>
                     <Money value={p.revenue} className="text-[13px] font-medium" />
                   </li>
@@ -163,16 +169,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
         <Card>
           <CardHeader
-            title="Transaksi terbaru"
+            title={<T>{"Transaksi terbaru"}</T>}
             action={
               <Link href="/sales" className="text-[13px] text-primary hover:underline">
-                Semua
-              </Link>
+                <T>{"Semua"}</T></Link>
             }
           />
           <CardBody className="pt-3">
             {recentSales.length === 0 ? (
-              <EmptyState icon={ReceiptText} title="Belum ada transaksi" className="py-8" />
+              <EmptyState icon={ReceiptText} title={<T>{"Belum ada transaksi"}</T>} className="py-8" />
             ) : (
               <ul className="space-y-3 text-sm">
                 {recentSales.map((s) => (
@@ -180,16 +185,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                     <Link href={`/sales/${s.id}`} className="flex items-center justify-between gap-3 hover:underline">
                       <span className="min-w-0">
                         <span className="block truncate font-medium num">{s.number}</span>
-                        <span className="text-xs text-muted-foreground">{formatDateTime(s.occurredAt, offset)}</span>
+                        <span className="text-xs text-muted-foreground">{formatDateTime(s.occurredAt, offset, auth.locale)}</span>
                       </span>
                       <span className="text-right">
                         <Money value={s.total} className={s.status === "voided" ? "text-muted-foreground line-through" : "font-medium"} />
                         {s.status === "voided" ? (
-                          <Badge className="ml-2">Batal</Badge>
+                          <Badge className="ml-2"><T>{"Batal"}</T></Badge>
                         ) : s.paid < s.total ? (
                           <Badge tone="warning" className="ml-2">
-                            Bon
-                          </Badge>
+                            <T>{"Bon"}</T></Badge>
                         ) : null}
                       </span>
                     </Link>
@@ -203,16 +207,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
       <Card className="mt-4">
         <CardHeader
-          title="Aktivitas terbaru"
+          title={<T>{"Aktivitas terbaru"}</T>}
           action={
             <Link href="/activity" className="text-[13px] text-primary hover:underline">
-              Semua
-            </Link>
+              <T>{"Semua"}</T></Link>
           }
         />
         <CardBody className="pt-3">
           {recentActivity.length === 0 ? (
-            <EmptyState icon={ActivityIcon} title="Belum ada aktivitas" className="py-6" />
+            <EmptyState icon={ActivityIcon} title={<T>{"Belum ada aktivitas"}</T>} className="py-6" />
           ) : (
             <ul className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm md:grid-cols-2">
               {recentActivity.map((a) => (
@@ -220,11 +223,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                   <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
                   <span className="min-w-0">
                     <span className="block truncate">
-                      <span className="font-medium">{activityLabel(a.action)}</span>
+                      <span className="font-medium">{activityLabel(a.action, auth.locale)}</span>
                       {a.entityLabel && <span className="text-muted-foreground"> · {a.entityLabel}</span>}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {a.userName ?? "Sistem"} · {formatDateTime(a.createdAt, offset)}
+                      {a.userName ?? <T>{"Sistem"}</T>} · {formatDateTime(a.createdAt, offset, auth.locale)}
                     </span>
                   </span>
                 </li>
@@ -234,7 +237,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </CardBody>
       </Card>
       <p className="mt-4 text-xs text-muted-foreground">
-        Saldo kas per metode: {(["cash", "transfer", "qris"] as const).map((m) => `${paymentMethodLabel[m]} ${formatRupiah(balance.byMethod[m])}`).join(" · ")}. Data per {formatDate(new Date(), offset)}.
+        {t("Saldo kas per metode:")}{" "}{(["cash", "transfer", "qris"] as const).map((m) => `${t(paymentMethodLabel[m])} ${fm(balance.byMethod[m])}`).join(" · ")}. {t("Data per {date}", { date: formatDate(new Date(), offset, auth.locale) })}.
       </p>
     </>
   );

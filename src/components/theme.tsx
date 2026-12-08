@@ -5,6 +5,7 @@ import { ThemeProvider as NextThemes, useTheme } from "next-themes";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+import { useT } from "@/i18n/client";
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemes attribute="class" defaultTheme="system" enableSystem storageKey="myzflow-theme" disableTransitionOnChange>
@@ -21,10 +22,11 @@ function useMounted() {
 }
 
 export function ThemeToggle({ className, withLabel }: { className?: string; withLabel?: boolean }) {
+  const { t } = useT();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
   const dark = mounted && resolvedTheme === "dark";
-  const label = dark ? "Mode terang" : "Mode gelap";
+  const label = dark ? t("Mode terang") : t("Mode gelap");
   return (
     <button
       type="button"
@@ -44,15 +46,16 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
 }
 
 export function ThemeChoice() {
+  const { t } = useT();
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const options = [
-    { value: "light", label: "Terang" },
-    { value: "dark", label: "Gelap" },
-    { value: "system", label: "Ikuti perangkat" },
+    { value: "light", label: t("Terang") },
+    { value: "dark", label: t("Gelap") },
+    { value: "system", label: t("Ikuti perangkat") },
   ];
   return (
-    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
+    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("Tema")}>
       {options.map((o) => {
         const active = mounted && theme === o.value;
         return (

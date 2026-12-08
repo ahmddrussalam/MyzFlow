@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page";
 import { requireAuth } from "@/server/auth/session";
 import { getProduct, listCategories } from "@/server/services/inventory";
 import { ProductForm } from "../../product-form";
 
-export const metadata: Metadata = { title: "Edit Barang" };
+import { T } from "@/i18n/client";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Edit Barang") };
+}
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,7 +18,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!product || product.deletedAt) notFound();
   return (
     <>
-      <PageHeader back={{ href: `/inventory/products/${id}`, label: product.name }} title="Edit barang" />
+      <PageHeader back={{ href: `/inventory/products/${id}`, label: product.name }} title={<T>{"Edit barang"}</T>} />
       <ProductForm
         productId={id}
         categories={categories}

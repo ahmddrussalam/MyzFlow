@@ -1,6 +1,6 @@
 # Panduan Penggunaan MyzFlow
 
-> Dokumen ini dibuat otomatis dari `src/lib/guide.ts` (`npm run docs:guide`). Versi interaktifnya ada di menu **Panduan** di dalam aplikasi.
+> Dokumen ini dibuat otomatis dari `src/lib/guide.ts` (`npm run docs:guide`). Versi interaktifnya ada di menu **Panduan** di dalam aplikasi. English version: [GUIDE.md](GUIDE.md).
 
 MyzFlow membantu Anda mencatat penjualan, stok barang, uang masuk dan keluar, bon pelanggan, utang ke supplier, dan melihat laporan untung-rugi. Panduan ini mengikuti urutan pemakaian sehari-hari: mulai dari menyiapkan barang sampai membaca laporan.
 

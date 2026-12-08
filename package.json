@@ -17,7 +17,8 @@
     "screenshots": "tsx scripts/screenshots.ts",
     "db:users": "tsx scripts/list-users.ts",
     "vercel-build": "npm run db:migrate && next build",
-    "docs:guide": "tsx scripts/build-guide.ts"
+    "docs:guide": "tsx scripts/build-guide.ts",
+    "i18n:check": "tsx scripts/i18n-check.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.2",

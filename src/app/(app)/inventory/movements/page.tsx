@@ -12,7 +12,11 @@ import { readParams, type SearchParams } from "@/lib/utils";
 import { requireAuth } from "@/server/auth/session";
 import { listMovements, listProductOptions } from "@/server/services/inventory";
 
-export const metadata: Metadata = { title: "Riwayat Stok" };
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Riwayat Stok") };
+}
 
 function refLink(refType: string | null, refId: string | null) {
   if (!refId) return null;
@@ -22,6 +26,7 @@ function refLink(refType: string | null, refId: string | null) {
 }
 
 export default async function MovementsPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getT();
   const auth = await requireAuth();
   const params = await readParams(searchParams);
   const [data, products] = await Promise.all([
@@ -32,14 +37,14 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
 
   return (
     <>
-      <PageHeader title="Riwayat Stok" description="Catatan setiap barang masuk dan keluar: stok sebelum, perubahan, dan sesudah." />
+      <PageHeader title={<T>{"Riwayat Stok"}</T>} description={<T>{"Catatan setiap barang masuk dan keluar: stok sebelum, perubahan, dan sesudah."}</T>} />
       <Card>
         <div className="border-b border-border p-3 sm:p-4">
           <FilterBar>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <div className="sm:w-64">
-                <Select name="productId" defaultValue={params.productId ?? ""} aria-label="Barang">
-                  <option value="">Semua barang</option>
+                <Select name="productId" defaultValue={params.productId ?? ""} aria-label={t("Barang")}>
+                  <option value="">{t("Semua barang")}</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -48,11 +53,11 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                 </Select>
               </div>
               <div className="sm:w-48">
-                <Select name="type" defaultValue={params.type ?? ""} aria-label="Jenis">
-                  <option value="">Semua jenis</option>
+                <Select name="type" defaultValue={params.type ?? ""} aria-label={t("Jenis")}>
+                  <option value="">{t("Semua jenis")}</option>
                   {Object.entries(movementTypeLabel).map(([value, label]) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </option>
                   ))}
                 </Select>
@@ -61,20 +66,20 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
           </FilterBar>
         </div>
         {data.rows.length === 0 ? (
-          <EmptyState icon={History} title="Belum ada pergerakan stok" />
+          <EmptyState icon={History} title={<T>{"Belum ada pergerakan stok"}</T>} />
         ) : (
           <>
             <div className="hidden md:block">
               <Table>
                 <THead>
                   <tr>
-                    <TH>Waktu</TH>
-                    <TH>Barang</TH>
-                    <TH>Jenis & alasan</TH>
-                    <TH className="text-right">Sebelum</TH>
-                    <TH className="text-right">Perubahan</TH>
-                    <TH className="text-right">Sesudah</TH>
-                    <TH>Oleh</TH>
+                    <TH><T>{"Waktu"}</T></TH>
+                    <TH><T>{"Barang"}</T></TH>
+                    <TH><T>{"Jenis & alasan"}</T></TH>
+                    <TH className="text-right"><T>{"Sebelum"}</T></TH>
+                    <TH className="text-right"><T>{"Perubahan"}</T></TH>
+                    <TH className="text-right"><T>{"Sesudah"}</T></TH>
+                    <TH><T>{"Oleh"}</T></TH>
                   </tr>
                 </THead>
                 <TBody>
@@ -82,14 +87,14 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                     const href = refLink(m.refType, m.refId);
                     return (
                       <TR key={m.id}>
-                        <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt, offset)}</TD>
+                        <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt, offset, auth.locale)}</TD>
                         <TD>
                           <Link href={`/inventory/products/${m.productId}`} className="font-medium hover:underline">
                             {m.productName}
                           </Link>
                         </TD>
                         <TD>
-                          <div>{movementTypeLabel[m.type as MovementType]}</div>
+                          <div>{t(movementTypeLabel[m.type as MovementType])}</div>
                           {m.reason && (
                             <div className="max-w-72 truncate text-xs text-muted-foreground">
                               {href ? (
@@ -121,7 +126,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                   key={m.id}
                   href={refLink(m.refType, m.refId) ?? `/inventory/products/${m.productId}`}
                   title={m.productName}
-                  meta={`${movementTypeLabel[m.type as MovementType]} · ${formatDateTime(m.createdAt, offset)}`}
+                  meta={`${t(movementTypeLabel[m.type as MovementType])} · ${formatDateTime(m.createdAt, offset, auth.locale)}`}
                   right={
                     <span className={m.qtyChange > 0 ? "text-success" : "text-danger"}>
                       {m.qtyChange > 0 ? "+" : ""}

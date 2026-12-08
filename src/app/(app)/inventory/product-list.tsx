@@ -10,6 +10,8 @@ import { formatQty } from "@/lib/units";
 import type { AuthContext } from "@/server/auth/session";
 import { listCategories, listProducts } from "@/server/services/inventory";
 
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 /** Shared by "Semua Barang", "Stok Menipis" and "Stok Habis". */
 export async function ProductListPage({
   auth,
@@ -23,9 +25,10 @@ export async function ProductListPage({
   params: Record<string, string | undefined>;
   basePath: string;
   fixedStatus?: "low" | "out";
-  title: string;
-  description: string;
+  title: React.ReactNode;
+  description: React.ReactNode;
 }) {
+  const t = await getT();
   const query = { ...params, status: fixedStatus ?? params.status } as Parameters<typeof listProducts>[1];
   const [data, categories] = await Promise.all([listProducts(auth.ctx, query), listCategories(auth.ctx)]);
 
@@ -37,18 +40,17 @@ export async function ProductListPage({
         actions={
           <Button asChild>
             <Link href="/inventory/products/new">
-              <Plus /> Tambah barang
-            </Link>
+              <Plus /> {" "}<T>{"Tambah barang"}</T></Link>
           </Button>
         }
       />
       <Card data-tour="products">
         <div className="border-b border-border p-3 sm:p-4">
-          <FilterBar searchPlaceholder="Cari nama atau kode barang…">
+          <FilterBar searchPlaceholder={t("Cari nama atau kode barang…")}>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <div className="sm:w-48">
-                <Select name="categoryId" defaultValue={params.categoryId ?? ""} aria-label="Kategori">
-                  <option value="">Semua kategori</option>
+                <Select name="categoryId" defaultValue={params.categoryId ?? ""} aria-label={t("Kategori")}>
+                  <option value="">{t("Semua kategori")}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -58,23 +60,23 @@ export async function ProductListPage({
               </div>
               {!fixedStatus && (
                 <div className="sm:w-40">
-                  <Select name="status" defaultValue={params.status ?? ""} aria-label="Status stok">
-                    <option value="">Semua status</option>
-                    <option value="ok">Tersedia</option>
-                    <option value="low">Stok menipis</option>
-                    <option value="out">Habis</option>
+                  <Select name="status" defaultValue={params.status ?? ""} aria-label={t("Status stok")}>
+                    <option value="">{t("Semua status")}</option>
+                    <option value="ok">{t("Tersedia")}</option>
+                    <option value="low">{t("Stok menipis")}</option>
+                    <option value="out">{t("Habis")}</option>
                   </Select>
                 </div>
               )}
               <div className="col-span-2 sm:w-44">
-                <Select name="sort" defaultValue={params.sort ?? ""} aria-label="Urutkan">
-                  <option value="">Nama A–Z</option>
-                  <option value="-name">Nama Z–A</option>
-                  <option value="stock">Stok terkecil</option>
-                  <option value="-stock">Stok terbesar</option>
-                  <option value="-price">Harga tertinggi</option>
-                  <option value="price">Harga terendah</option>
-                  <option value="-updated">Terakhir diubah</option>
+                <Select name="sort" defaultValue={params.sort ?? ""} aria-label={t("Urutkan")}>
+                  <option value="">{t("Nama A–Z")}</option>
+                  <option value="-name">{t("Nama Z–A")}</option>
+                  <option value="stock">{t("Stok terkecil")}</option>
+                  <option value="-stock">{t("Stok terbesar")}</option>
+                  <option value="-price">{t("Harga tertinggi")}</option>
+                  <option value="price">{t("Harga terendah")}</option>
+                  <option value="-updated">{t("Terakhir diubah")}</option>
                 </Select>
               </div>
             </div>
@@ -84,19 +86,19 @@ export async function ProductListPage({
         {data.rows.length === 0 ? (
           <EmptyState
             icon={Package}
-            title={fixedStatus ? "Tidak ada barang di sini" : "Belum ada barang"}
+            title={fixedStatus ? <T>{"Tidak ada barang di sini"}</T> : <T>{"Belum ada barang"}</T>}
             description={
               fixedStatus
-                ? "Bagus! Semua stok dalam kondisi aman."
+                ? <T>{"Bagus! Semua stok dalam kondisi aman."}</T>
                 : categories.length === 0
-                  ? "Buat kategori dulu (mis. Rokok, Beras), lalu tambahkan barang."
-                  : "Coba ubah filter atau tambahkan barang baru."
+                  ? <T>{"Buat kategori dulu (mis. Rokok, Beras), lalu tambahkan barang."}</T>
+                  : <T>{"Coba ubah filter atau tambahkan barang baru."}</T>
             }
             action={
               !fixedStatus && (
                 <Button asChild variant="secondary">
                   <Link href={categories.length ? "/inventory/products/new" : "/inventory/categories"}>
-                    {categories.length ? "Tambah barang" : "Buat kategori"}
+                    {categories.length ? <T>{"Tambah barang"}</T> : <T>{"Buat kategori"}</T>}
                   </Link>
                 </Button>
               )
@@ -108,11 +110,11 @@ export async function ProductListPage({
               <Table>
                 <THead>
                   <tr>
-                    <TH>Barang</TH>
-                    <TH>Kategori</TH>
-                    <TH className="text-right">Harga jual</TH>
-                    <TH className="text-right">Stok</TH>
-                    <TH>Status</TH>
+                    <TH><T>{"Barang"}</T></TH>
+                    <TH><T>{"Kategori"}</T></TH>
+                    <TH className="text-right"><T>{"Harga jual"}</T></TH>
+                    <TH className="text-right"><T>{"Stok"}</T></TH>
+                    <TH><T>{"Status"}</T></TH>
                   </tr>
                 </THead>
                 <TBody>

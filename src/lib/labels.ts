@@ -68,12 +68,56 @@ const verbLabel: Record<string, string> = {
   backup_downloaded: "backup diunduh",
 };
 
-/** "sale.voided" → "Penjualan dibatalkan", "stock.increased" → "Stok bertambah". */
-export function activityLabel(action: string): string {
+const entityLabelEn: Record<string, string> = {
+  store: "Store",
+  category: "Category",
+  product: "Product",
+  customer: "Customer",
+  supplier: "Supplier",
+  sale: "Sale",
+  purchase: "Purchase",
+  income: "Income",
+  expense: "Expense",
+  receivable: "Receivable",
+  payable: "Payable",
+  cash_category: "Cash category",
+  settings: "Settings",
+  user: "Account",
+};
+
+const verbLabelEn: Record<string, string> = {
+  created: "created",
+  updated: "updated",
+  deleted: "deleted (moved to Trash)",
+  restored: "restored",
+  purged: "permanently deleted",
+  voided: "voided",
+  corrected: "created (correction)",
+  paid: "paid",
+  payment_voided: "payment voided",
+  increased: "increased",
+  decreased: "decreased",
+  password_changed: "password changed",
+  store_updated: "store profile updated",
+  preferences_updated: "preferences updated",
+  backup_downloaded: "backup downloaded",
+};
+
+/** "sale.voided" → "Penjualan dibatalkan" / "Sale voided". */
+export function activityLabel(action: string, locale: "id" | "en" = "id"): string {
   const [entity, verb] = action.split(".");
-  const subject = entity === "stock" ? "Stok" : entity === "account" ? "Akun" : entityLabel[entity] ?? entity;
-  if (entity === "settings") return `Pengaturan: ${verbLabel[verb] ?? verb}`;
-  return `${subject} ${verbLabel[verb] ?? verb}`;
+  const en = locale === "en";
+  const entities = en ? entityLabelEn : entityLabel;
+  const verbs = en ? verbLabelEn : verbLabel;
+  const subject =
+    entity === "stock" ? (en ? "Stock" : "Stok") : entity === "account" ? (en ? "Account" : "Akun") : entities[entity] ?? entity;
+  if (entity === "settings") return `${en ? "Settings" : "Pengaturan"}: ${verbs[verb] ?? verb}`;
+  return `${subject} ${verbs[verb] ?? verb}`;
+}
+
+export function activityEntityOptionsFor(locale: "id" | "en") {
+  const table = locale === "en" ? entityLabelEn : entityLabel;
+  return Object.entries(table).map(([value, label]) => ({ value, label }));
 }
 
 export type DebtStatus = "paid" | "partial" | "unpaid" | "void";

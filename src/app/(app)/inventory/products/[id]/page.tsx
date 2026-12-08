@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { History } from "lucide-react";
@@ -8,13 +9,16 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/dates";
 import { movementTypeLabel } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/units";
 import { requireAuth } from "@/server/auth/session";
 import { getProduct, listMovements } from "@/server/services/inventory";
 import { ProductActions } from "../product-actions";
 
-export const metadata: Metadata = { title: "Detail Barang" };
+import { T } from "@/i18n/client";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Detail Barang") };
+}
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,7 +32,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <PageHeader
-        back={{ href: "/inventory/products", label: "Semua Barang" }}
+        back={{ href: "/inventory/products", label: <T>{"Semua Barang"}</T> }}
         title={product.name}
         description={
           <>
@@ -43,7 +47,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div className="space-y-4 lg:order-2">
           <Card>
             <CardBody>
-              <p className="text-[13px] text-muted-foreground">Stok sekarang</p>
+              <p className="text-[13px] text-muted-foreground"><T>{"Stok sekarang"}</T></p>
               <p className="mt-1 text-2xl font-semibold tracking-tight num">{formatQty(product.stockQty, product.baseUnit, product.units)}</p>
               {product.units.length > 0 && (
                 <p className="text-xs text-muted-foreground num">
@@ -53,37 +57,37 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <div className="mt-3 flex items-center gap-2">
                 <StockBadge stockQty={product.stockQty} minStock={product.minStock} />
                 <span className="text-xs text-muted-foreground">
-                  Minimum {product.minStock} {product.baseUnit}
+                  <T>{"Minimum"}</T>{" "}{product.minStock} {product.baseUnit}
                 </span>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Harga beli</dt>
-                  <dd className="num">{formatRupiah(product.buyPrice)}</dd>
+                  <dt className="text-xs text-muted-foreground"><T>{"Harga beli"}</T></dt>
+                  <dd className="num">{formatMoney(product.buyPrice, auth.currency)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Harga jual</dt>
-                  <dd className="num">{formatRupiah(product.sellPrice)}</dd>
+                  <dt className="text-xs text-muted-foreground"><T>{"Harga jual"}</T></dt>
+                  <dd className="num">{formatMoney(product.sellPrice, auth.currency)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Margin / {product.baseUnit}</dt>
-                  <dd className="num">{formatRupiah(product.sellPrice - product.buyPrice)}</dd>
+                  <dt className="text-xs text-muted-foreground"><T>{"Margin /"}</T>{" "}{product.baseUnit}</dt>
+                  <dd className="num">{formatMoney(product.sellPrice - product.buyPrice, auth.currency)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Nilai stok</dt>
-                  <dd className="num">{formatRupiah(stockValue)}</dd>
+                  <dt className="text-xs text-muted-foreground"><T>{"Nilai stok"}</T></dt>
+                  <dd className="num">{formatMoney(stockValue, auth.currency)}</dd>
                 </div>
               </dl>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Satuan" />
+            <CardHeader title={<T>{"Satuan"}</T>} />
             <CardBody className="pt-3">
               <ul className="divide-y divide-border text-sm">
                 <li className="flex justify-between py-2">
                   <span>
-                    {product.baseUnit} <Badge>dasar</Badge>
+                    {product.baseUnit} <Badge><T>{"dasar"}</T></Badge>
                   </span>
                   <Money value={product.sellPrice} />
                 </li>
@@ -101,45 +105,44 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           {product.description && (
             <Card>
-              <CardHeader title="Deskripsi" />
+              <CardHeader title={<T>{"Deskripsi"}</T>} />
               <CardBody className="pt-2 text-sm whitespace-pre-line text-muted-foreground">{product.description}</CardBody>
             </Card>
           )}
           <p className="px-1 text-xs text-muted-foreground">
-            Dibuat {formatDateTime(product.createdAt, offset)} · Diperbarui {formatDateTime(product.updatedAt, offset)}
+            <T>{"Dibuat"}</T>{" "}{formatDateTime(product.createdAt, offset, auth.locale)} {" "}<T>{"· Diperbarui"}</T>{" "}{formatDateTime(product.updatedAt, offset, auth.locale)}
           </p>
         </div>
 
         <Card className="lg:order-1">
           <CardHeader
-            title="Riwayat stok"
-            description="Setiap perubahan stok, dari mana pun asalnya."
+            title={<T>{"Riwayat stok"}</T>}
+            description={<T>{"Setiap perubahan stok, dari mana pun asalnya."}</T>}
             action={
               <Link href={`/inventory/movements?productId=${id}`} className="text-[13px] text-primary hover:underline">
-                Lihat semua
-              </Link>
+                <T>{"Lihat semua"}</T></Link>
             }
           />
           <div className="mt-3">
             {movements.rows.length === 0 ? (
-              <EmptyState icon={History} title="Belum ada pergerakan stok" />
+              <EmptyState icon={History} title={<T>{"Belum ada pergerakan stok"}</T>} />
             ) : (
               <Table>
                 <THead>
                   <tr>
-                    <TH>Waktu</TH>
-                    <TH>Jenis</TH>
-                    <TH className="text-right">Sebelum</TH>
-                    <TH className="text-right">Perubahan</TH>
-                    <TH className="text-right">Sesudah</TH>
+                    <TH><T>{"Waktu"}</T></TH>
+                    <TH><T>{"Jenis"}</T></TH>
+                    <TH className="text-right"><T>{"Sebelum"}</T></TH>
+                    <TH className="text-right"><T>{"Perubahan"}</T></TH>
+                    <TH className="text-right"><T>{"Sesudah"}</T></TH>
                   </tr>
                 </THead>
                 <TBody>
                   {movements.rows.map((m) => (
                     <TR key={m.id}>
-                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt, offset)}</TD>
+                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt, offset, auth.locale)}</TD>
                       <TD>
-                        <div className="font-medium">{movementTypeLabel[m.type]}</div>
+                        <div className="font-medium"><T>{movementTypeLabel[m.type]}</T></div>
                         {m.reason && <div className="max-w-64 truncate text-xs text-muted-foreground">{m.reason}</div>}
                       </TD>
                       <TD className="text-right num">{m.qtyBefore}</TD>

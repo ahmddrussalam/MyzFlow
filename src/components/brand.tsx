@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { T } from "@/i18n/client";
 /**
  * MyzFlow mark: a single continuous stroke that rises and falls like a cash
  * flow line, closed in a rounded square. Works at 16px and in one colour.
@@ -27,7 +28,7 @@ export function Logo({ className, collapsed }: { className?: string; collapsed?:
       {!collapsed && (
         <span className="leading-none">
           <span className="block text-[15px] font-semibold tracking-tight">MyzFlow</span>
-          <span className="mt-0.5 block text-[11px] text-muted-foreground">Smart Store & Finance</span>
+          <span className="mt-0.5 block text-[11px] text-muted-foreground"><T>{"Smart Store & Finance"}</T></span>
         </span>
       )}
     </span>

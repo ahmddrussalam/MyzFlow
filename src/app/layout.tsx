@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { Toaster } from "sonner";
 import { NavProgress } from "@/components/nav-progress";
 import { ThemeProvider } from "@/components/theme";
+import { I18nProvider } from "@/i18n/client";
+import { getLocale } from "@/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -26,10 +28,12 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="id" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
+        <I18nProvider locale={locale}>
         <ThemeProvider>
           <Suspense fallback={null}>
             <NavProgress />
@@ -37,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <Toaster position="top-center" richColors closeButton toastOptions={{ className: "font-sans" }} />
         </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   );

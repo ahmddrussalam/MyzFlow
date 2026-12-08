@@ -12,6 +12,7 @@ import { formatQty } from "@/lib/units";
 import { adjustStockAction, deleteProductAction } from "@/server/actions/inventory";
 import { cn } from "@/lib/utils";
 
+import { useT } from "@/i18n/client";
 interface Props {
   product: {
     id: string;
@@ -23,27 +24,26 @@ interface Props {
 }
 
 export function ProductActions({ product }: Props) {
+  const { t } = useT();
   const router = useRouter();
   return (
     <>
       <StockAdjustDialog product={product} />
       <Button asChild variant="secondary">
         <Link href={`/inventory/products/${product.id}/edit`}>
-          <Pencil /> Edit
-        </Link>
+          <Pencil /> {" "}{t("Edit")}</Link>
       </Button>
       <ConfirmAction
         trigger={
           <>
-            <Trash2 /> Hapus
-          </>
+            <Trash2 /> {" "}{t("Hapus")}</>
         }
         triggerProps={{ variant: "danger-ghost" }}
-        title={`Hapus ${product.name}?`}
-        description="Barang dipindahkan ke Sampah dan bisa dipulihkan. Riwayat penjualan tetap utuh."
-        confirmLabel="Pindahkan ke Sampah"
+        title={t("Hapus {name}?", { name: product.name })}
+        description={t("Barang dipindahkan ke Sampah dan bisa dipulihkan. Riwayat penjualan tetap utuh.")}
+        confirmLabel={t("Pindahkan ke Sampah")}
         action={() => deleteProductAction(product.id)}
-        success="Barang dipindahkan ke Sampah"
+        success={t("Barang dipindahkan ke Sampah")}
         onDone={() => router.push("/inventory/products")}
       />
     </>
@@ -57,6 +57,7 @@ const modes = [
 ] as const;
 
 function StockAdjustDialog({ product }: Props) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "remove" | "set">("add");
   const [qty, setQty] = useState(0);
@@ -71,19 +72,18 @@ function StockAdjustDialog({ product }: Props) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <PackagePlus /> Sesuaikan stok
-        </Button>
+          <PackagePlus /> {" "}{t("Sesuaikan stok")}</Button>
       </DialogTrigger>
       <DialogContent
-        title="Sesuaikan stok"
-        description={`${product.name} · stok sekarang ${formatQty(product.stockQty, product.baseUnit, product.units)}`}
+        title={t("Sesuaikan stok")}
+        description={t("{name} · stok sekarang {qty}", { name: product.name, qty: formatQty(product.stockQty, product.baseUnit, product.units) })}
       >
         <form
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             run(() => adjustStockAction({ productId: product.id, mode, qty, unitFactor: factor, reason }), {
-              success: "Stok diperbarui",
+              success: t("Stok diperbarui"),
               onSuccess: () => {
                 setOpen(false);
                 setQty(0);
@@ -92,7 +92,7 @@ function StockAdjustDialog({ product }: Props) {
             });
           }}
         >
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Jenis penyesuaian">
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label={t("Jenis penyesuaian")}>
             {modes.map((m) => (
               <button
                 key={m.value}
@@ -105,15 +105,15 @@ function StockAdjustDialog({ product }: Props) {
                   mode === m.value ? "bg-card font-medium shadow-sm" : "text-muted-foreground",
                 )}
               >
-                {m.label}
+                {t(m.label)}
               </button>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Jumlah" htmlFor="adj-qty" error={fieldErrors.qty}>
+            <Field label={t("Jumlah")} htmlFor="adj-qty" error={fieldErrors.qty}>
               <NumberInput id="adj-qty" value={qty} onChange={setQty} autoFocus />
             </Field>
-            <Field label="Satuan" htmlFor="adj-unit">
+            <Field label={t("Satuan")} htmlFor="adj-unit">
               <Select id="adj-unit" value={factor} onChange={(e) => setFactor(Number(e.target.value))}>
                 <option value={1}>{product.baseUnit}</option>
                 {product.units.map((u) => (
@@ -124,27 +124,25 @@ function StockAdjustDialog({ product }: Props) {
               </Select>
             </Field>
           </div>
-          <Field label="Alasan" htmlFor="adj-reason" error={fieldErrors.reason} required>
+          <Field label={t("Alasan")} htmlFor="adj-reason" error={fieldErrors.reason} required>
             <Textarea
               id="adj-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder={mode === "remove" ? "Contoh: barang rusak / kedaluwarsa" : "Contoh: stok opname, kiriman tanpa nota"}
+              placeholder={mode === "remove" ? t("Contoh: barang rusak / kedaluwarsa") : t("Contoh: stok opname, kiriman tanpa nota")}
               rows={2}
             />
           </Field>
           <div className={cn("rounded-md px-3 py-2 text-sm", after < 0 ? "bg-danger-soft text-danger" : "bg-muted")}>
-            Stok setelah perubahan: <b className="num">{after < 0 ? "tidak cukup" : formatQty(after, product.baseUnit, product.units)}</b>
+            {t("Stok setelah perubahan:")}{" "}<b className="num">{after < 0 ? "tidak cukup" : formatQty(after, product.baseUnit, product.units)}</b>
           </div>
           <p className="text-xs text-muted-foreground">
-            Barang dari supplier sebaiknya dicatat lewat menu <b>Pembelian</b> agar uang keluar & utang ikut tercatat.
-          </p>
+            {t("Barang dari supplier sebaiknya dicatat lewat menu")}{" "}<b>{t("Pembelian")}</b> {" "}{t("agar uang keluar & utang ikut tercatat.")}</p>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setOpen(false)}>
-              Batal
-            </Button>
+              {t("Batal")}</Button>
             <Button type="submit" loading={pending} disabled={pending || after < 0 || reason.trim().length < 3 || (mode !== "set" && qty <= 0)}>
-              {pending ? "Menyimpan…" : "Simpan"}
+              {pending ? t("Menyimpan…") : t("Simpan")}
             </Button>
           </DialogFooter>
         </form>

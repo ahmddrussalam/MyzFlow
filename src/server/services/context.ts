@@ -1,11 +1,14 @@
 import type { Db } from "../db/client";
 import { activityLogs } from "../db/schema";
+import type { Currency } from "@/lib/money";
 
 /** Who is acting, for which store. Always derived from the session, never from user input. */
 export interface ServiceCtx {
   db: Db;
   userId: string;
   storeId: string;
+  /** The store's currency, for messages that show amounts. Defaults to IDR. */
+  currency?: Currency;
 }
 
 /** Runs `fn` inside one database transaction: all of it commits, or none of it does. */

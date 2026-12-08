@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Ban } from "lucide-react";
@@ -8,16 +9,20 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/dates";
 import { paymentMethodLabel, type PaymentMethod } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { requireAuth } from "@/server/auth/session";
 import { getPurchase } from "@/server/services/purchases";
 import { VoidPurchaseButton } from "./void-button";
 
-export const metadata: Metadata = { title: "Detail Pembelian" };
+import { T } from "@/i18n/client";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Detail Pembelian") };
+}
 
 export default async function PurchaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const auth = await requireAuth();
+  const t = await getT();
   const po = await getPurchase(auth.ctx, id).catch(() => undefined);
   if (!po) notFound();
   const offset = auth.settings.timezoneOffsetMin;
@@ -25,27 +30,26 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader
-        back={{ href: "/purchases", label: "Pembelian" }}
+        back={{ href: "/purchases", label: <T>{"Pembelian"}</T> }}
         title={
           <span className="flex flex-wrap items-center gap-2">
             <span className="num">{po.number}</span>
-            {voided ? <Badge>Dibatalkan</Badge> : po.paid < po.total ? <Badge tone="warning">Utang</Badge> : <Badge tone="success">Lunas</Badge>}
+            {voided ? <Badge><T>{"Dibatalkan"}</T></Badge> : po.paid < po.total ? <Badge tone="warning"><T>{"Utang"}</T></Badge> : <Badge tone="success"><T>{"Lunas"}</T></Badge>}
           </span>
         }
-        description={`${formatDateTime(po.occurredAt, offset)} · ${po.supplierName ?? "Tanpa supplier"} · oleh ${po.userName ?? "—"}`}
+        description={`${formatDateTime(po.occurredAt, offset, auth.locale)} · ${po.supplierName ?? t("Tanpa supplier")} · ${t("oleh {name}", { name: po.userName ?? "—" })}`}
         actions={!voided && <VoidPurchaseButton id={id} number={po.number} />}
       />
       {voided && (
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
           <Ban className="mt-0.5 size-4 shrink-0" />
           <span>
-            Dibatalkan {po.voidedAt && formatDateTime(po.voidedAt, offset)} — <i>{po.voidReason}</i>. Stok sudah dikurangi kembali dan uangnya tidak dihitung lagi.
-          </span>
+            <T>{"Dibatalkan"}</T>{" "}{po.voidedAt && formatDateTime(po.voidedAt, offset, auth.locale)} — <i>{po.voidReason}</i><T>{". Stok sudah dikurangi kembali dan uangnya tidak dihitung lagi."}</T></span>
         </div>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
-          <CardHeader title="Barang masuk" />
+          <CardHeader title={<T>{"Barang masuk"}</T>} />
           <ul className="mt-2 md:hidden">
             {po.items.map((i) => (
               <ListRow
@@ -54,7 +58,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
                 title={i.productName}
                 meta={
                   <span className="num">
-                    {i.qty} {i.unitName} × {formatRupiah(i.unitCost)}
+                    {i.qty} {i.unitName} × {formatMoney(i.unitCost, auth.currency)}
                   </span>
                 }
                 right={<Money value={i.subtotal} />}
@@ -65,10 +69,10 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
             <Table>
               <THead>
                 <tr>
-                  <TH>Barang</TH>
-                  <TH className="text-right">Jumlah</TH>
-                  <TH className="text-right">Harga beli</TH>
-                  <TH className="text-right">Subtotal</TH>
+                  <TH><T>{"Barang"}</T></TH>
+                  <TH className="text-right"><T>{"Jumlah"}</T></TH>
+                  <TH className="text-right"><T>{"Harga beli"}</T></TH>
+                  <TH className="text-right"><T>{"Subtotal"}</T></TH>
                 </tr>
               </THead>
               <TBody>
@@ -98,14 +102,14 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
           <CardBody>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between text-base font-semibold">
-                <dt>Total</dt>
+                <dt><T>{"Total"}</T></dt>
                 <dd>
                   <Money value={po.total} />
                 </dd>
               </div>
               {po.payments.map((p, i) => (
                 <div key={i} className="flex justify-between">
-                  <dt className="text-muted-foreground">Dibayar · {paymentMethodLabel[p.method as PaymentMethod]}</dt>
+                  <dt className="text-muted-foreground"><T>{"Dibayar ·"}</T>{" "}<T>{paymentMethodLabel[p.method as PaymentMethod]}</T></dt>
                   <dd>
                     <Money value={p.amount} />
                   </dd>
@@ -113,7 +117,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
               ))}
               {po.total > po.paid && (
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Sisa (utang)</dt>
+                  <dt className="text-muted-foreground"><T>{"Sisa (utang)"}</T></dt>
                   <dd>
                     {po.payableId ? (
                       <Link href={`/payables/${po.payableId}`} className="text-warning hover:underline">

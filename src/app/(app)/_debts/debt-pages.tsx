@@ -22,6 +22,8 @@ import {
   VoidPaymentButton,
 } from "./debt-dialogs";
 
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 const copy = {
   receivable: {
     title: "Piutang",
@@ -30,6 +32,10 @@ const copy = {
     contacts: "/receivables/customers",
     contactTab: "Pelanggan",
     contactCol: "Pelanggan",
+    listTab: "Daftar piutang",
+    search: "Cari pelanggan…",
+    empty: "Tidak ada piutang",
+    contactsEmpty: "Belum ada pelanggan",
     docBase: "/sales",
   },
   payable: {
@@ -39,11 +45,16 @@ const copy = {
     contacts: "/payables/suppliers",
     contactTab: "Supplier",
     contactCol: "Supplier",
+    listTab: "Daftar utang",
+    search: "Cari supplier…",
+    empty: "Tidak ada utang",
+    contactsEmpty: "Belum ada supplier",
     docBase: "/purchases",
   },
 } as const;
 
-function Tabs({ kind, active }: { kind: DebtKind; active: "list" | "contacts" }) {
+async function Tabs({ kind, active }: { kind: DebtKind; active: "list" | "contacts" }) {
+  const t = await getT();
   const c = copy[kind];
   const tab = (href: string, label: string, on: boolean) => (
     <Link
@@ -56,13 +67,14 @@ function Tabs({ kind, active }: { kind: DebtKind; active: "list" | "contacts" })
   );
   return (
     <div className="mb-4 flex gap-5 border-b border-border">
-      {tab(c.base, `Daftar ${c.title.toLowerCase()}`, active === "list")}
-      {tab(c.contacts, c.contactTab, active === "contacts")}
+      {tab(c.base, t(c.listTab), active === "list")}
+      {tab(c.contacts, t(c.contactTab), active === "contacts")}
     </div>
   );
 }
 
 export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; kind: DebtKind; params: Record<string, string | undefined> }) {
+  const t = await getT();
   const c = copy[kind];
   const [data, contacts] = await Promise.all([
     listDebts(auth.ctx, kind, params as Parameters<typeof listDebts>[2]),
@@ -71,42 +83,42 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
   const offset = auth.settings.timezoneOffsetMin;
   return (
     <>
-      <PageHeader title={c.title} description={c.desc} actions={<NewDebtDialog kind={kind} contacts={contacts} />} />
+      <PageHeader title={t(c.title)} description={t(c.desc)} actions={<NewDebtDialog kind={kind} contacts={contacts} />} />
       <Tabs kind={kind} active="list" />
       <Card data-tour="debts">
         <div className="border-b border-border p-3 sm:p-4">
-          <FilterBar searchPlaceholder={`Cari ${c.contactCol.toLowerCase()}…`}>
+          <FilterBar searchPlaceholder={t(c.search)}>
             <div className="sm:w-44">
-              <Select name="status" defaultValue={params.status ?? ""} aria-label="Status">
-                <option value="">Belum lunas</option>
-                <option value="overdue">Lewat jatuh tempo</option>
-                <option value="paid">Lunas</option>
-                <option value="all">Semua</option>
+              <Select name="status" defaultValue={params.status ?? ""} aria-label={t("Status")}>
+                <option value="">{t("Belum lunas")}</option>
+                <option value="overdue">{t("Lewat jatuh tempo")}</option>
+                <option value="paid">{t("Lunas")}</option>
+                <option value="all">{t("Semua")}</option>
               </Select>
             </div>
           </FilterBar>
         </div>
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-sm sm:px-5">
-          <span className="text-muted-foreground">{data.total} catatan</span>
+          <span className="text-muted-foreground">{data.total} {" "}<T>{"catatan"}</T></span>
           <span>
-            Sisa <Money value={data.remaining} className="font-semibold" />
+            <T>{"Sisa"}</T>{" "}<Money value={data.remaining} className="font-semibold" />
           </span>
         </div>
         {data.rows.length === 0 ? (
-          <EmptyState icon={HandCoins} title={`Tidak ada ${c.title.toLowerCase()}`} description="Tidak ada catatan yang cocok dengan filter ini." />
+          <EmptyState icon={HandCoins} title={t(c.empty)} description={<T>{"Tidak ada catatan yang cocok dengan filter ini."}</T>} />
         ) : (
           <>
             <div className="hidden md:block">
               <Table>
                 <THead>
                   <tr>
-                    <TH>{c.contactCol}</TH>
-                    <TH>Tanggal</TH>
-                    <TH>Jatuh tempo</TH>
-                    <TH className="text-right">Jumlah</TH>
-                    <TH className="text-right">Dibayar</TH>
-                    <TH className="text-right">Sisa</TH>
-                    <TH>Status</TH>
+                    <TH>{t(c.contactCol)}</TH>
+                    <TH><T>{"Tanggal"}</T></TH>
+                    <TH><T>{"Jatuh tempo"}</T></TH>
+                    <TH className="text-right"><T>{"Jumlah"}</T></TH>
+                    <TH className="text-right"><T>{"Dibayar"}</T></TH>
+                    <TH className="text-right"><T>{"Sisa"}</T></TH>
+                    <TH><T>{"Status"}</T></TH>
                   </tr>
                 </THead>
                 <TBody>
@@ -116,10 +128,10 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
                         <Link href={`${c.base}/${d.id}`} className="font-medium hover:underline">
                           {d.contactName}
                         </Link>
-                        <div className="text-xs text-muted-foreground">{d.docNumber ?? d.note ?? "Dicatat manual"}</div>
+                        <div className="text-xs text-muted-foreground">{d.docNumber ?? d.note ?? <T>{"Dicatat manual"}</T>}</div>
                       </TD>
-                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(d.occurredAt, offset)}</TD>
-                      <TD className={cn("whitespace-nowrap", d.overdue && "font-medium text-danger")}>{d.dueDate ? formatLocalDate(d.dueDate) : "—"}</TD>
+                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(d.occurredAt, offset, auth.locale)}</TD>
+                      <TD className={cn("whitespace-nowrap", d.overdue && "font-medium text-danger")}>{d.dueDate ? formatLocalDate(d.dueDate, auth.locale) : "—"}</TD>
                       <TD className="text-right">
                         <Money value={d.amount} />
                       </TD>
@@ -143,7 +155,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
                   key={d.id}
                   href={`${c.base}/${d.id}`}
                   title={d.contactName}
-                  meta={d.dueDate ? `Jatuh tempo ${formatLocalDate(d.dueDate)}` : formatDateTime(d.occurredAt, offset)}
+                  meta={d.dueDate ? `Jatuh tempo ${formatLocalDate(d.dueDate, auth.locale)}` : formatDateTime(d.occurredAt, offset, auth.locale)}
                   right={<Money value={d.remaining} />}
                   rightMeta={<DebtBadge status={d.status} overdue={d.overdue} />}
                 />
@@ -158,6 +170,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
 }
 
 export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; kind: DebtKind; id: string }) {
+  const t = await getT();
   const c = copy[kind];
   const debt = await getDebt(auth.ctx, kind, id).catch(() => undefined);
   if (!debt) notFound();
@@ -167,16 +180,16 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
   return (
     <>
       <PageHeader
-        back={{ href: c.base, label: c.title }}
+        back={{ href: c.base, label: t(c.title) }}
         title={
           <span className="flex flex-wrap items-center gap-2">
-            {c.title} · {debt.contactName}
+            {t(c.title)} · {debt.contactName}
             <DebtBadge status={debt.status} overdue={debt.overdue} />
           </span>
         }
         description={
           <>
-            {formatDateTime(debt.occurredAt, offset)}
+            {formatDateTime(debt.occurredAt, offset, auth.locale)}
             {debt.docId && (
               <>
                 {" · dari "}
@@ -199,40 +212,40 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
       />
       {debt.status === "void" && (
         <div className="mb-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
-          Dibatalkan — <i>{debt.voidReason}</i>
+          <T>{"Dibatalkan —"}</T>{" "}<i>{debt.voidReason}</i>
         </div>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card>
           <CardBody>
-            <p className="text-[13px] text-muted-foreground">Sisa</p>
+            <p className="text-[13px] text-muted-foreground"><T>{"Sisa"}</T></p>
             <p className="mt-1 text-2xl font-semibold tracking-tight">
               <Money value={debt.remaining} />
             </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Persentase terbayar">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Persentase terbayar")}>
               <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{pct}% terbayar</p>
+            <p className="mt-1 text-xs text-muted-foreground">{pct}<T>{"% terbayar"}</T></p>
             <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Jumlah awal</dt>
+                <dt className="text-muted-foreground"><T>{"Jumlah awal"}</T></dt>
                 <dd>
                   <Money value={debt.amount} />
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Sudah dibayar</dt>
+                <dt className="text-muted-foreground"><T>{"Sudah dibayar"}</T></dt>
                 <dd>
                   <Money value={debt.paid} />
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Jatuh tempo</dt>
-                <dd className={cn(debt.overdue && "font-medium text-danger")}>{debt.dueDate ? formatLocalDate(debt.dueDate) : "—"}</dd>
+                <dt className="text-muted-foreground"><T>{"Jatuh tempo"}</T></dt>
+                <dd className={cn(debt.overdue && "font-medium text-danger")}>{debt.dueDate ? formatLocalDate(debt.dueDate, auth.locale) : "—"}</dd>
               </div>
               {debt.contactPhone && (
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Telepon</dt>
+                  <dt className="text-muted-foreground"><T>{"Telepon"}</T></dt>
                   <dd>
                     <a href={`tel:${debt.contactPhone}`} className="text-primary hover:underline">
                       {debt.contactPhone}
@@ -245,18 +258,18 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Riwayat pembayaran" />
+          <CardHeader title={<T>{"Riwayat pembayaran"}</T>} />
           <div className="mt-3">
             {debt.payments.length === 0 ? (
-              <EmptyState icon={HandCoins} title="Belum ada pembayaran" />
+              <EmptyState icon={HandCoins} title={<T>{"Belum ada pembayaran"}</T>} />
             ) : (
               <Table>
                 <THead>
                   <tr>
-                    <TH>Waktu</TH>
-                    <TH>Metode</TH>
-                    <TH className="text-right">Jumlah</TH>
-                    <TH>Oleh</TH>
+                    <TH><T>{"Waktu"}</T></TH>
+                    <TH><T>{"Metode"}</T></TH>
+                    <TH className="text-right"><T>{"Jumlah"}</T></TH>
+                    <TH><T>{"Oleh"}</T></TH>
                     <TH className="w-12" />
                   </tr>
                 </THead>
@@ -264,11 +277,11 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
                   {debt.payments.map((p) => (
                     <TR key={p.id} className={p.voidedAt ? "opacity-60" : ""}>
                       <TD className="whitespace-nowrap">
-                        {formatDateTime(p.occurredAt, offset)}
-                        {p.voidedAt && <div className="text-xs text-muted-foreground">Dibatalkan: {p.voidReason}</div>}
+                        {formatDateTime(p.occurredAt, offset, auth.locale)}
+                        {p.voidedAt && <div className="text-xs text-muted-foreground"><T>{"Dibatalkan:"}</T>{" "}{p.voidReason}</div>}
                         {p.note && !p.voidedAt && <div className="text-xs text-muted-foreground">{p.note}</div>}
                       </TD>
-                      <TD>{paymentMethodLabel[p.method as PaymentMethod]}</TD>
+                      <TD>{t(paymentMethodLabel[p.method as PaymentMethod])}</TD>
                       <TD className={cn("text-right font-medium", p.voidedAt && "line-through")}>
                         <Money value={p.amount} />
                       </TD>
@@ -287,18 +300,19 @@ export async function DebtDetailPage({ auth, kind, id }: { auth: AuthContext; ki
 }
 
 export async function ContactsPage({ auth, kind, params }: { auth: AuthContext; kind: DebtKind; params: Record<string, string | undefined> }) {
+  const t = await getT();
   const c = copy[kind];
   const contacts = await listContacts(auth.ctx, kind === "receivable" ? "customer" : "supplier", params.q);
   return (
     <>
-      <PageHeader title={c.title} description={c.desc} actions={<ContactDialog kind={kind} />} />
+      <PageHeader title={t(c.title)} description={t(c.desc)} actions={<ContactDialog kind={kind} />} />
       <Tabs kind={kind} active="contacts" />
       <Card>
         <div className="border-b border-border p-3 sm:p-4">
-          <FilterBar searchPlaceholder={`Cari ${c.contactCol.toLowerCase()}…`} />
+          <FilterBar searchPlaceholder={t(c.search)} />
         </div>
         {contacts.length === 0 ? (
-          <EmptyState icon={Users} title={`Belum ada ${c.contactCol.toLowerCase()}`} />
+          <EmptyState icon={Users} title={t(c.contactsEmpty)} />
         ) : (
           <ul>
             {contacts.map((ct) => (
@@ -312,7 +326,7 @@ export async function ContactsPage({ auth, kind, params }: { auth: AuthContext; 
                 <div className="flex shrink-0 items-center gap-3">
                   {ct.outstanding > 0 && (
                     <span className="text-right text-sm">
-                      <span className="block text-xs text-muted-foreground">Belum lunas</span>
+                      <span className="block text-xs text-muted-foreground"><T>{"Belum lunas"}</T></span>
                       <Money value={ct.outstanding} className="font-medium" />
                     </span>
                   )}

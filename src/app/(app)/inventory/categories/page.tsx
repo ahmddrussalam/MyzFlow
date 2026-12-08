@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { Tags } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/page";
@@ -8,7 +9,10 @@ import { requireAuth } from "@/server/auth/session";
 import { listCategories } from "@/server/services/inventory";
 import { CategoryDialog, CategoryRowActions } from "./category-dialog";
 
-export const metadata: Metadata = { title: "Kategori Barang" };
+import { T } from "@/i18n/client";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Kategori Barang") };
+}
 
 export default async function CategoriesPage() {
   const auth = await requireAuth();
@@ -16,16 +20,16 @@ export default async function CategoriesPage() {
   return (
     <>
       <PageHeader
-        title="Kategori Barang"
-        description="Kelompokkan barang agar mudah dicari dan dipantau stoknya."
+        title={<T>{"Kategori Barang"}</T>}
+        description={<T>{"Kelompokkan barang agar mudah dicari dan dipantau stoknya."}</T>}
         actions={<CategoryDialog />}
       />
       {categories.length === 0 ? (
         <Card>
           <EmptyState
             icon={Tags}
-            title="Belum ada kategori"
-            description="Contoh kategori: Rokok, Beras, Minyak Goreng, Minuman, Sabun & Deterjen."
+            title={<T>{"Belum ada kategori"}</T>}
+            description={<T>{"Contoh kategori: Rokok, Beras, Minyak Goreng, Minuman, Sabun & Deterjen."}</T>}
             action={<CategoryDialog />}
           />
         </Card>
@@ -41,9 +45,9 @@ export default async function CategoriesPage() {
               </div>
               {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}
               <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
-                <Badge>{c.productCount} barang</Badge>
-                {c.lowCount > 0 && <Badge tone="warning">{c.lowCount} menipis</Badge>}
-                {c.outCount > 0 && <Badge tone="danger">{c.outCount} habis</Badge>}
+                <Badge>{c.productCount} {" "}<T>{"barang"}</T></Badge>
+                {c.lowCount > 0 && <Badge tone="warning">{c.lowCount} {" "}<T>{"menipis"}</T></Badge>}
+                {c.outCount > 0 && <Badge tone="danger">{c.outCount} {" "}<T>{"habis"}</T></Badge>}
               </div>
             </Card>
           ))}

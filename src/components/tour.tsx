@@ -9,6 +9,7 @@ import { DropdownItem } from "@/components/ui/dropdown";
 import { startNavProgress } from "@/components/nav-progress";
 import { cn } from "@/lib/utils";
 
+import { useT } from "@/i18n/client";
 /*
  * Guided product tour. Each step can live on another page (the tour navigates
  * there), points at an element marked with data-tour="…", and falls back to a
@@ -121,6 +122,7 @@ function findTarget(names: string[] | undefined): HTMLElement | null {
 }
 
 export function Tour({ autoStart }: { autoStart: boolean }) {
+  const { t } = useT();
   const router = useRouter();
   const pathname = usePathname();
   const [step, setStep] = useState<number | null>(null);
@@ -261,8 +263,7 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
 
       {navigating && (
         <p className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-popover px-4 py-2 text-sm shadow-pop">
-          <Spinner /> Membuka halaman…
-        </p>
+          <Spinner /> {" "}{t("Membuka halaman…")}</p>
       )}
       {!waiting && (
         <div
@@ -284,16 +285,16 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
         >
           <div className="flex items-start justify-between gap-3">
             <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
-              <Sparkles className="size-3.5" aria-hidden /> Tur MyzFlow · {step + 1}/{STEPS.length}
+              <Sparkles className="size-3.5" aria-hidden /> {" "}{t("Tur MyzFlow ·")}{" "}{step + 1}/{STEPS.length}
             </p>
-            <button type="button" onClick={finish} className="-mt-1 -mr-1 rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label="Tutup tur">
+            <button type="button" onClick={finish} className="-mt-1 -mr-1 rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label={t("Tutup tur")}>
               <X className="size-4" />
             </button>
           </div>
           <h2 id="tour-title" className="mt-2 text-base font-semibold">
-            {s.title}
+            {t(s.title)}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(s.body)}</p>
           <div className="mt-3 flex gap-1" aria-hidden>
             {STEPS.map((_, i) => (
               <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-muted")} />
@@ -304,17 +305,15 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
               <span />
             ) : (
               <Button variant="ghost" size="sm" onClick={finish}>
-                Lewati tur
-              </Button>
+                {t("Lewati tur")}</Button>
             )}
             <div className="flex gap-2">
               {step > 0 && (
                 <Button variant="secondary" size="sm" onClick={() => go(step - 1)}>
-                  Kembali
-                </Button>
+                  {t("Kembali")}</Button>
               )}
               <Button size="sm" onClick={() => go(step + 1)} autoFocus>
-                {step === 0 ? "Mulai tur" : last ? "Selesai" : "Lanjut"}
+                {step === 0 ? t("Mulai tur") : last ? t("Selesai") : t("Lanjut")}
               </Button>
             </div>
           </div>
@@ -326,17 +325,17 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
 }
 
 export function StartTourButton({ className }: { className?: string }) {
+  const { t } = useT();
   return (
     <Button variant="secondary" className={className} onClick={startTour}>
-      <Sparkles /> Mulai tur interaktif
-    </Button>
+      <Sparkles /> {" "}{t("Mulai tur interaktif")}</Button>
   );
 }
 
 export function StartTourMenuItem() {
+  const { t } = useT();
   return (
     <DropdownItem onSelect={() => setTimeout(startTour, 150)}>
-      <Sparkles /> Mulai tur interaktif
-    </DropdownItem>
+      <Sparkles /> {" "}{t("Mulai tur interaktif")}</DropdownItem>
   );
 }

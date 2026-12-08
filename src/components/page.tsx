@@ -4,10 +4,10 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { debtStatusLabel, type DebtStatus } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
 import { stockStatus, stockStatusLabel } from "@/lib/units";
 import { buildQuery, cn } from "@/lib/utils";
 
+import { T } from "@/i18n/client";
 export function PageHeader({
   title,
   description,
@@ -17,7 +17,7 @@ export function PageHeader({
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  back?: { href: string; label: string };
+  back?: { href: string; label: ReactNode };
 }) {
   return (
     <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -38,11 +38,7 @@ export function PageHeader({
   );
 }
 
-export function Money({ value, className, signed }: { value: number; className?: string; signed?: boolean }) {
-  const text = formatRupiah(Math.abs(value));
-  const sign = signed && value !== 0 ? (value > 0 ? "+" : "−") : value < 0 ? "−" : "";
-  return <span className={cn("num whitespace-nowrap", className)}>{sign + text}</span>;
-}
+export { Money } from "@/components/currency";
 
 export function StatCard({
   label,
@@ -52,7 +48,7 @@ export function StatCard({
   tone = "neutral",
   href,
 }: {
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
   icon?: LucideIcon;
@@ -97,7 +93,7 @@ export function EmptyState({
   className,
 }: {
   icon: LucideIcon;
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
@@ -127,18 +123,17 @@ export function Pagination({
   basePath: string;
   params: Record<string, string | undefined>;
 }) {
-  if (pageCount <= 1) return <p className="px-4 py-3 text-xs text-muted-foreground sm:px-5">{total} data</p>;
+  if (pageCount <= 1) return <p className="px-4 py-3 text-xs text-muted-foreground sm:px-5">{total} {" "}<T>{"data"}</T></p>;
   const link = (p: number) => basePath + buildQuery({ ...params, page: p > 1 ? p : undefined });
   return (
     <div className="no-print flex items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
       <p className="text-xs text-muted-foreground">
-        Halaman {page} dari {pageCount} · {total} data
-      </p>
+        <T>{"Halaman"}</T>{" "}{page} {" "}<T>{"dari"}</T>{" "}{pageCount} · {total} {" "}<T>{"data"}</T></p>
       <div className="flex gap-1.5">
-        <PageLink href={link(page - 1)} disabled={page <= 1} label="Sebelumnya">
+        <PageLink href={link(page - 1)} disabled={page <= 1} label={<T>{"Sebelumnya"}</T>}>
           <ChevronLeft className="size-4" />
         </PageLink>
-        <PageLink href={link(page + 1)} disabled={page >= pageCount} label="Berikutnya">
+        <PageLink href={link(page + 1)} disabled={page >= pageCount} label={<T>{"Berikutnya"}</T>}>
           <ChevronRight className="size-4" />
         </PageLink>
       </div>
@@ -146,15 +141,16 @@ export function Pagination({
   );
 }
 
-function PageLink({ href, disabled, label, children }: { href: string; disabled: boolean; label: string; children: ReactNode }) {
+function PageLink({ href, disabled, label, children }: { href: string; disabled: boolean; label: ReactNode; children: ReactNode }) {
   const cls = "flex size-9 items-center justify-center rounded-md border border-border";
   return disabled ? (
     <span className={cn(cls, "opacity-40")} aria-disabled>
       {children}
     </span>
   ) : (
-    <Link href={href} className={cn(cls, "hover:bg-muted")} aria-label={label}>
+    <Link href={href} className={cn(cls, "hover:bg-muted")}>
       {children}
+      <span className="sr-only">{label}</span>
     </Link>
   );
 }
@@ -162,13 +158,13 @@ function PageLink({ href, disabled, label, children }: { href: string; disabled:
 export function StockBadge({ stockQty, minStock }: { stockQty: number; minStock: number }) {
   const status = stockStatus(stockQty, minStock);
   const tone = status === "out" ? "danger" : status === "low" ? "warning" : "success";
-  return <Badge tone={tone}>{stockStatusLabel[status]}</Badge>;
+  return <Badge tone={tone}><T>{stockStatusLabel[status]}</T></Badge>;
 }
 
 export function DebtBadge({ status, overdue }: { status: DebtStatus; overdue?: boolean }) {
-  if (overdue) return <Badge tone="danger">Jatuh tempo</Badge>;
+  if (overdue) return <Badge tone="danger"><T>{"Jatuh tempo"}</T></Badge>;
   const tone = status === "paid" ? "success" : status === "partial" ? "warning" : status === "void" ? "neutral" : "primary";
-  return <Badge tone={tone}>{debtStatusLabel[status]}</Badge>;
+  return <Badge tone={tone}><T>{debtStatusLabel[status]}</T></Badge>;
 }
 
 /** A row in the mobile card list that replaces tables on small screens. */

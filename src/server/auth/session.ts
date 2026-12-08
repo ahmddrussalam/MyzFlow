@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "../db";
+import { getLocale } from "@/i18n/server";
+import { isCurrency, type Currency } from "@/lib/money";
 import { getUserStore, validateSession } from "../services/auth";
 import type { ServiceCtx } from "../services/context";
 
@@ -40,8 +42,9 @@ export const getAuth = cache(async () => {
   if (!session) return null;
   const membership = await getUserStore(db, session.userId);
   if (!membership) return null;
-  const ctx: ServiceCtx = { db, userId: membership.user.id, storeId: membership.store.id };
-  return { ...membership, ctx };
+  const currency: Currency = isCurrency(membership.settings.currency) ? membership.settings.currency : "IDR";
+  const ctx: ServiceCtx = { db, userId: membership.user.id, storeId: membership.store.id, currency };
+  return { ...membership, ctx, currency, locale: await getLocale() };
 });
 
 /** For pages and layouts: redirects to /login when there is no valid session. */

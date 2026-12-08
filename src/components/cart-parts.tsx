@@ -6,10 +6,12 @@ import { MoneyInput } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form-controls";
 import { paymentMethodLabel, paymentMethods, type PaymentMethod } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/units";
 import { cn } from "@/lib/utils";
 
+import { useT } from "@/i18n/client";
+import { useCurrency } from "@/components/currency";
 export interface PickerProduct {
   id: string;
   name: string;
@@ -32,6 +34,8 @@ export function ProductPicker({
   onPick: (p: PickerProduct) => void;
   priceOf: (p: PickerProduct) => number;
 }) {
+  const { t } = useT();
+  const currency = useCurrency();
   const [q, setQ] = useState("");
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -48,9 +52,9 @@ export function ProductPicker({
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari barang atau scan kode…"
+          placeholder={t("Cari barang atau scan kode…")}
           className="pl-9"
-          aria-label="Cari barang"
+          aria-label={t("Cari barang")}
           onKeyDown={(e) => {
             // Barcode scanners type the code and press Enter: add the exact match.
             if (e.key === "Enter") {
@@ -65,7 +69,7 @@ export function ProductPicker({
         />
       </div>
       <ul className="mt-2 max-h-[340px] divide-y divide-border overflow-y-auto rounded-md border border-border">
-        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Barang tidak ditemukan</li>}
+        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Barang tidak ditemukan")}</li>}
         {results.map((p) => (
           <li key={p.id}>
             <button
@@ -76,10 +80,10 @@ export function ProductPicker({
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{p.name}</span>
                 <span className={cn("text-xs", p.stockQty === 0 ? "text-danger" : "text-muted-foreground")}>
-                  {p.categoryName} · stok {formatQty(p.stockQty, p.baseUnit, p.units)}
+                  {p.categoryName} {" "}{t("· stok")}{" "}{formatQty(p.stockQty, p.baseUnit, p.units)}
                 </span>
               </span>
-              <span className="shrink-0 text-sm num">{formatRupiah(priceOf(p))}</span>
+              <span className="shrink-0 text-sm num">{formatMoney(priceOf(p), currency)}</span>
             </button>
           </li>
         ))}
@@ -98,9 +102,10 @@ export interface CartLine {
 }
 
 export function QtyStepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const { t } = useT();
   return (
     <div className="flex h-9 items-center rounded-md border border-input">
-      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => onChange(Math.max(1, value - 1))} aria-label="Kurangi">
+      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => onChange(Math.max(1, value - 1))} aria-label={t("Kurangi")}>
         <Minus className="size-3.5" />
       </button>
       <input
@@ -111,9 +116,9 @@ export function QtyStepper({ value, onChange }: { value: number; onChange: (v: n
           const d = e.target.value.replace(/\D/g, "").slice(0, 7);
           onChange(d ? Number(d) : 0);
         }}
-        aria-label="Jumlah"
+        aria-label={t("Jumlah")}
       />
-      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => onChange(value + 1)} aria-label="Tambah">
+      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => onChange(value + 1)} aria-label={t("Tambah")}>
         <Plus className="size-3.5" />
       </button>
     </div>
@@ -129,12 +134,13 @@ export function UnitSelect({
   value: string;
   onChange: (unitName: string, factor: number) => void;
 }) {
+  const { t } = useT();
   if (product.units.length === 0) return <span className="text-sm text-muted-foreground">{product.baseUnit}</span>;
   return (
     <Select
       value={value}
       className="h-9 pr-8 text-[13px]"
-      aria-label="Satuan"
+      aria-label={t("Satuan")}
       onChange={(e) => {
         const name = e.target.value;
         const unit = product.units.find((u) => u.name === name);
@@ -152,8 +158,9 @@ export function UnitSelect({
 }
 
 export function RemoveButton({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
   return (
-    <Button variant="ghost" size="icon-sm" onClick={onClick} aria-label="Hapus baris" className="text-muted-foreground hover:text-danger">
+    <Button variant="ghost" size="icon-sm" onClick={onClick} aria-label={t("Hapus baris")} className="text-muted-foreground hover:text-danger">
       <Trash2 />
     </Button>
   );
@@ -174,6 +181,7 @@ export function PaymentsEditor({
   onChange: (p: PaymentRow[]) => void;
   due: number;
 }) {
+  const { t } = useT();
   const used = new Set(payments.map((p) => p.method));
   const free = paymentMethods.filter((m) => !used.has(m));
   const paid = payments.reduce((a, p) => a + p.amount, 0);
@@ -185,41 +193,38 @@ export function PaymentsEditor({
           <Select
             value={p.method}
             className="h-10"
-            aria-label="Metode pembayaran"
+            aria-label={t("Metode pembayaran")}
             onChange={(e) => onChange(payments.map((x, j) => (j === i ? { ...x, method: e.target.value as PaymentMethod } : x)))}
           >
             {paymentMethods
               .filter((m) => m === p.method || !used.has(m))
               .map((m) => (
                 <option key={m} value={m}>
-                  {paymentMethodLabel[m]}
+                  {t(paymentMethodLabel[m])}
                 </option>
               ))}
           </Select>
-          <MoneyInput value={p.amount} onChange={(n) => onChange(payments.map((x, j) => (j === i ? { ...x, amount: n } : x)))} aria-label={`Jumlah ${paymentMethodLabel[p.method]}`} />
+          <MoneyInput value={p.amount} onChange={(n) => onChange(payments.map((x, j) => (j === i ? { ...x, amount: n } : x)))} aria-label={t("Jumlah {method}", { method: t(paymentMethodLabel[p.method]) })} />
           <RemoveButton onClick={() => onChange(payments.filter((_, j) => j !== i))} />
         </div>
       ))}
       <div className="flex flex-wrap gap-2">
         {free.length > 0 && (
           <Button size="sm" variant="secondary" onClick={() => onChange([...payments, { method: free[0], amount: Math.max(0, due - paid) }])}>
-            <Plus /> {payments.length ? "Metode lain" : "Tambah pembayaran"}
+            <Plus /> {payments.length ? t("Metode lain") : t("Tambah pembayaran")}
           </Button>
         )}
         {due > 0 && (
           <Button size="sm" variant="secondary" onClick={() => onChange([{ method: "cash", amount: due }])}>
-            Lunas tunai
-          </Button>
+            {t("Lunas tunai")}</Button>
         )}
         {due > 0 && (
           <Button size="sm" variant="secondary" onClick={() => onChange([{ method: "qris", amount: due }])}>
-            Lunas QRIS
-          </Button>
+            {t("Lunas QRIS")}</Button>
         )}
         {payments.length > 0 && (
           <Button size="sm" variant="ghost" onClick={() => onChange([])}>
-            Belum bayar (bon)
-          </Button>
+            {t("Belum bayar (bon)")}</Button>
         )}
       </div>
     </div>

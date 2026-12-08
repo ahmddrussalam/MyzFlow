@@ -1,7 +1,7 @@
 import { and, desc, eq, type SQL, count } from "drizzle-orm";
 import { z } from "zod";
-import { activityLogs, storeSettings, stores, users } from "../db/schema";
-import { parseInput } from "../errors";
+import { activityLogs, cashEntries, payables, products, purchases, receivables, sales, storeSettings, stores, users } from "../db/schema";
+import { AppError, parseInput } from "../errors";
 import { inTx, logActivity, type ServiceCtx } from "./context";
 import { pageOf, zOptionalText } from "./shared";
 
@@ -34,6 +34,7 @@ export async function updateStoreProfile(ctx: ServiceCtx, rawInput: unknown) {
 }
 
 export const preferencesSchema = z.object({
+  currency: z.enum(["IDR", "USD"], { error: "Mata uang tidak valid" }).optional(),
   timezoneOffsetMin: z.coerce.number().refine((v) => [420, 480, 540].includes(v), "Zona waktu tidak valid"),
   dateFormat: z.enum(["dd/MM/yyyy", "yyyy-MM-dd", "d MMM yyyy"]),
   defaultMinStock: z.coerce.number().int().min(0).max(1_000_000),
@@ -44,6 +45,17 @@ export async function updatePreferences(ctx: ServiceCtx, rawInput: unknown) {
   const input = parseInput(preferencesSchema, rawInput);
   return inTx(ctx, async (tx) => {
     const [before] = await tx.db.select().from(storeSettings).where(eq(storeSettings.storeId, tx.storeId));
+    if (input.currency && input.currency !== before.currency) {
+      // Amounts are stored as integers in the currency's minor unit, so switching
+      // currency on existing data would silently change every price and balance.
+      if (await storeHasMoneyData(tx)) {
+        throw new AppError(
+          "Mata uang tidak bisa diganti karena toko sudah punya barang atau transaksi. Pilih mata uang saat toko masih kosong.",
+          { currency: "Sudah ada data" },
+          "currency_locked",
+        );
+      }
+    }
     await tx.db
       .update(storeSettings)
       .set({ ...input, updatedAt: new Date() })
@@ -58,10 +70,21 @@ export async function updatePreferences(ctx: ServiceCtx, rawInput: unknown) {
         dateFormat: before.dateFormat,
         defaultMinStock: before.defaultMinStock,
         receiptFooter: before.receiptFooter,
+        currency: before.currency,
       },
       after: input,
     });
   });
+}
+
+/** True once the store has anything priced: products or any money record. */
+export async function storeHasMoneyData(ctx: ServiceCtx) {
+  const s = ctx.storeId;
+  for (const table of [products, sales, purchases, cashEntries, receivables, payables] as const) {
+    const [{ n }] = await ctx.db.select({ n: count() }).from(table).where(eq(table.storeId, s));
+    if (n > 0) return true;
+  }
+  return false;
 }
 
 export const activityListSchema = z.object({

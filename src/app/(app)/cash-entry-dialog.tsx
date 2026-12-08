@@ -9,6 +9,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { paymentMethodLabel, paymentMethods, type PaymentMethod } from "@/lib/labels";
 import { createCashEntryAction, deleteCashEntryAction, updateCashEntryAction } from "@/server/actions/transactions";
 
+import { useT } from "@/i18n/client";
 interface Entry {
   id: string;
   amount: number;
@@ -31,6 +32,7 @@ export function CashEntryDialog({
   nowLocal: string;
   trigger?: React.ReactNode;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const blank = { amount: 0, categoryId: categories[0]?.id ?? "", method: "cash" as PaymentMethod, occurredAt: "", description: "" };
   const [v, setV] = useState(entry ?? blank);
@@ -48,7 +50,7 @@ export function CashEntryDialog({
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
-            <Plus /> Tambah {noun}
+            <Plus /> {" "}{t("Tambah")}{" "}{noun}
           </Button>
         )}
       </DialogTrigger>
@@ -56,8 +58,8 @@ export function CashEntryDialog({
         title={entry ? `Edit ${noun}` : `Tambah ${noun}`}
         description={
           direction === "out"
-            ? "Belanja stok dicatat lewat menu Pembelian agar stok ikut bertambah."
-            : "Penjualan & pembayaran piutang sudah tercatat otomatis — jangan dicatat lagi di sini."
+            ? t("Belanja stok dicatat lewat menu Pembelian agar stok ikut bertambah.")
+            : t("Penjualan & pembayaran piutang sudah tercatat otomatis — jangan dicatat lagi di sini.")
         }
       >
         <form
@@ -66,16 +68,16 @@ export function CashEntryDialog({
             e.preventDefault();
             const input = { ...v, description: v.description || null, occurredAt: v.occurredAt || null };
             run<unknown>(() => (entry ? updateCashEntryAction(entry.id, input) : createCashEntryAction(direction, input)), {
-              success: entry ? "Catatan diperbarui" : "Catatan ditambahkan",
+              success: entry ? t("Catatan diperbarui") : t("Catatan ditambahkan"),
               onSuccess: () => setOpen(false),
             });
           }}
         >
-          <Field label="Nominal" htmlFor="ce-amount" error={fieldErrors.amount} required>
+          <Field label={t("Nominal")} htmlFor="ce-amount" error={fieldErrors.amount} required>
             <MoneyInput id="ce-amount" value={v.amount} onChange={(amount) => setV({ ...v, amount })} autoFocus />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Kategori" htmlFor="ce-cat" error={fieldErrors.categoryId} required>
+            <Field label={t("Kategori")} htmlFor="ce-cat" error={fieldErrors.categoryId} required>
               <Select id="ce-cat" value={v.categoryId} onChange={(e) => setV({ ...v, categoryId: e.target.value })}>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -84,28 +86,27 @@ export function CashEntryDialog({
                 ))}
               </Select>
             </Field>
-            <Field label="Metode" htmlFor="ce-method">
+            <Field label={t("Metode")} htmlFor="ce-method">
               <Select id="ce-method" value={v.method} onChange={(e) => setV({ ...v, method: e.target.value as PaymentMethod })}>
                 {paymentMethods.map((m) => (
                   <option key={m} value={m}>
-                    {paymentMethodLabel[m]}
+                    {t(paymentMethodLabel[m])}
                   </option>
                 ))}
               </Select>
             </Field>
           </div>
-          <Field label="Waktu" htmlFor="ce-time" hint="Kosongkan untuk waktu sekarang" error={fieldErrors.occurredAt}>
+          <Field label={t("Waktu")} htmlFor="ce-time" hint={t("Kosongkan untuk waktu sekarang")} error={fieldErrors.occurredAt}>
             <Input id="ce-time" type="datetime-local" max={nowLocal} value={v.occurredAt} onChange={(e) => setV({ ...v, occurredAt: e.target.value })} />
           </Field>
-          <Field label="Keterangan" htmlFor="ce-desc" error={fieldErrors.description}>
-            <Textarea id="ce-desc" rows={2} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} placeholder={direction === "out" ? "Token listrik Desember" : "Setoran modal dari pemilik"} />
+          <Field label={t("Keterangan")} htmlFor="ce-desc" error={fieldErrors.description}>
+            <Textarea id="ce-desc" rows={2} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} placeholder={direction === "out" ? t("Token listrik Desember") : t("Setoran modal dari pemilik")} />
           </Field>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setOpen(false)}>
-              Batal
-            </Button>
+              {t("Batal")}</Button>
             <Button type="submit" loading={pending} disabled={pending || v.amount <= 0 || !v.categoryId}>
-              {pending ? "Menyimpan…" : "Simpan"}
+              {pending ? t("Menyimpan…") : t("Simpan")}
             </Button>
           </DialogFooter>
         </form>
@@ -120,12 +121,13 @@ export function CashEntryRowActions(props: {
   entry: Entry;
   nowLocal: string;
 }) {
+  const { t } = useT();
   return (
     <div className="flex justify-end gap-1">
       <CashEntryDialog
         {...props}
         trigger={
-          <Button variant="ghost" size="icon-sm" aria-label="Edit">
+          <Button variant="ghost" size="icon-sm" aria-label={t("Edit")}>
             <Pencil />
           </Button>
         }
@@ -133,11 +135,11 @@ export function CashEntryRowActions(props: {
       <ConfirmAction
         trigger={<Trash2 />}
         triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": "Hapus" }}
-        title="Hapus catatan ini?"
-        description="Catatan dipindahkan ke Sampah dan tidak dihitung di saldo. Bisa dipulihkan kapan saja."
-        confirmLabel="Pindahkan ke Sampah"
+        title={t("Hapus catatan ini?")}
+        description={t("Catatan dipindahkan ke Sampah dan tidak dihitung di saldo. Bisa dipulihkan kapan saja.")}
+        confirmLabel={t("Pindahkan ke Sampah")}
         action={() => deleteCashEntryAction(props.entry.id)}
-        success="Dipindahkan ke Sampah"
+        success={t("Dipindahkan ke Sampah")}
       />
     </div>
   );

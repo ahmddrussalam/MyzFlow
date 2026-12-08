@@ -9,14 +9,17 @@ import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components
 import { Field, Input, Textarea } from "@/components/ui/form-controls";
 import type { ActionResult } from "@/server/errors";
 import { startNavProgress } from "@/components/nav-progress";
-import { formatNumber } from "@/lib/money";
+import { useCurrency } from "@/components/currency";
+import { currencyMeta, formatMoneyInput, parseMoneyInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+import { useT } from "@/i18n/client";
 /**
  * Runs a server action with pending state, field errors and toasts.
  * Returns the data on success, undefined on failure.
  */
 export function useAction() {
+  const { t } = useT();
   const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -31,7 +34,7 @@ export function useAction() {
       } catch (err) {
         // redirect() inside an action surfaces as a thrown navigation signal.
         if (err && typeof err === "object" && "digest" in err) throw err;
-        toast.error("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
+        toast.error(t("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi."));
         return;
       }
       if (!result) return;
@@ -50,7 +53,10 @@ export function useAction() {
   return { run, pending, fieldErrors, setFieldErrors };
 }
 
-/** Integer rupiah input with live thousand separators; keeps a number value. */
+/**
+ * Money input in the store's currency, with live thousand separators.
+ * The value is an integer in minor units (rupiah, or cents for USD).
+ */
 export function MoneyInput({
   value,
   onChange,
@@ -60,18 +66,26 @@ export function MoneyInput({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const currency = useCurrency();
+  const usd = currency === "USD";
+  // While typing USD keep the raw text, so "12." or "12.5" are not reformatted mid-entry.
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">Rp</span>
+      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
+        {currencyMeta[currency].symbol}
+      </span>
       <Input
-        inputMode="numeric"
+        inputMode={usd ? "decimal" : "numeric"}
         autoComplete="off"
-        className={cn("pl-9 num", className)}
-        value={value ? formatNumber(value) : ""}
+        className={cn(usd ? "pl-7 num" : "pl-9 num", className)}
+        value={draft ?? formatMoneyInput(value, currency)}
         onChange={(e) => {
-          const digits = e.target.value.replace(/\D/g, "").slice(0, 13);
-          onChange(digits ? Number(digits) : 0);
+          const raw = e.target.value.slice(0, 18);
+          if (usd) setDraft(raw.replace(/[^\d.,]/g, ""));
+          onChange(Math.min(parseMoneyInput(raw, currency), 1_000_000_000_000));
         }}
+        onBlur={() => setDraft(null)}
         placeholder="0"
         {...props}
       />
@@ -109,7 +123,7 @@ export function ConfirmAction({
   trigger,
   title,
   description,
-  confirmLabel = "Ya, lanjutkan",
+  confirmLabel,
   tone = "danger",
   requireReason,
   action,
@@ -118,9 +132,9 @@ export function ConfirmAction({
   triggerProps,
 }: {
   trigger: ReactNode;
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
-  confirmLabel?: string;
+  confirmLabel?: ReactNode;
   tone?: "danger" | "primary";
   requireReason?: boolean;
   action: (reason: string) => Promise<ActionResult<unknown>>;
@@ -128,6 +142,7 @@ export function ConfirmAction({
   onDone?: () => void;
   triggerProps?: ButtonProps;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const { run, pending, fieldErrors } = useAction();
@@ -140,20 +155,19 @@ export function ConfirmAction({
       </DialogTrigger>
       <DialogContent title={title} description={description}>
         {requireReason && (
-          <Field label="Alasan" htmlFor="confirm-reason" error={fieldErrors.reason} required>
+          <Field label={t("Alasan")} htmlFor="confirm-reason" error={fieldErrors.reason} required>
             <Textarea
               id="confirm-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Contoh: salah input jumlah"
+              placeholder={t("Contoh: salah input jumlah")}
               autoFocus
             />
           </Field>
         )}
         <DialogFooter>
           <Button variant="secondary" onClick={() => setOpen(false)} disabled={pending}>
-            Batal
-          </Button>
+            {t("Batal")}</Button>
           <Button
             variant={tone === "danger" ? "danger" : "primary"}
             loading={pending} disabled={pending || (requireReason && reason.trim().length < 3)}
@@ -168,7 +182,7 @@ export function ConfirmAction({
               })
             }
           >
-            {pending ? "Memproses…" : confirmLabel}
+            {pending ? t("Memproses…") : confirmLabel ?? t("Ya, lanjutkan")}
           </Button>
         </DialogFooter>
       </DialogContent>

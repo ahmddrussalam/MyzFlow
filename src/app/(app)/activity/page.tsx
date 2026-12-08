@@ -5,12 +5,16 @@ import { EmptyState, PageHeader, Pagination } from "@/components/page";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/form-controls";
 import { formatDateTime } from "@/lib/dates";
-import { activityEntityOptions, activityLabel } from "@/lib/labels";
+import { activityEntityOptionsFor, activityLabel } from "@/lib/labels";
 import { readParams, type SearchParams } from "@/lib/utils";
 import { requireAuth } from "@/server/auth/session";
 import { listActivity } from "@/server/services/settings";
 
-export const metadata: Metadata = { title: "Riwayat Aktivitas" };
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Riwayat Aktivitas") };
+}
 
 function fmt(v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
@@ -42,20 +46,21 @@ function Diff({ before, after }: { before: unknown; after: unknown }) {
 }
 
 export default async function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getT();
   const auth = await requireAuth();
   const params = await readParams(searchParams);
   const data = await listActivity(auth.ctx, params);
   const offset = auth.settings.timezoneOffsetMin;
   return (
     <>
-      <PageHeader title="Riwayat Aktivitas" description="Jejak audit setiap perubahan data: siapa, kapan, dan nilai sebelum/sesudah." />
+      <PageHeader title={<T>{"Riwayat Aktivitas"}</T>} description={<T>{"Jejak audit setiap perubahan data: siapa, kapan, dan nilai sebelum/sesudah."}</T>} />
       <Card>
         <div className="border-b border-border p-3 sm:p-4">
           <FilterBar>
             <div className="sm:w-52">
-              <Select name="entityType" defaultValue={params.entityType ?? ""} aria-label="Jenis data">
-                <option value="">Semua aktivitas</option>
-                {activityEntityOptions.map((o) => (
+              <Select name="entityType" defaultValue={params.entityType ?? ""} aria-label={t("Jenis data")}>
+                <option value="">{t("Semua aktivitas")}</option>
+                {activityEntityOptionsFor(auth.locale).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
@@ -65,7 +70,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
           </FilterBar>
         </div>
         {data.rows.length === 0 ? (
-          <EmptyState icon={Activity} title="Belum ada aktivitas" />
+          <EmptyState icon={Activity} title={<T>{"Belum ada aktivitas"}</T>} />
         ) : (
           <ol className="divide-y divide-border">
             {data.rows.map((a) => (
@@ -74,11 +79,11 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                     <p className="text-sm">
-                      <span className="font-medium">{activityLabel(a.action)}</span>
+                      <span className="font-medium">{activityLabel(a.action, auth.locale)}</span>
                       {a.entityLabel && <span className="text-muted-foreground"> · {a.entityLabel}</span>}
                     </p>
                     <p className="shrink-0 text-xs text-muted-foreground">
-                      {a.userName ?? "Sistem"} · {formatDateTime(a.createdAt, offset)}
+                      {a.userName ?? <T>{"Sistem"}</T>} · {formatDateTime(a.createdAt, offset, auth.locale)}
                     </p>
                   </div>
                   <Diff before={a.before} after={a.after} />

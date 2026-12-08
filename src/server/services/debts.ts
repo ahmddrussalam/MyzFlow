@@ -2,7 +2,7 @@ import { and, asc, desc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { toLocalDateString } from "@/lib/dates";
 import type { DebtStatus } from "@/lib/labels";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import {
   customers,
   payablePayments,
@@ -118,7 +118,7 @@ export async function createManualDebt(ctx: ServiceCtx, kind: DebtKind, rawInput
       action: `${kind}.created`,
       entityType: kind,
       entityId: id,
-      entityLabel: `${contact.name} – ${formatRupiah(input.amount)}`,
+      entityLabel: `${contact.name} – ${formatMoney(input.amount, tx.currency)}`,
       after: { amount: input.amount, dueDate: input.dueDate, note: input.note },
     });
     return id;
@@ -305,8 +305,8 @@ export async function payDebt(ctx: ServiceCtx, kind: DebtKind, id: string, rawIn
     if (debt.status === "void") throw new AppError(`${c.label} sudah dibatalkan`);
     if (debt.remaining <= 0) throw new AppError(`${c.label} sudah lunas`);
     if (input.amount > debt.remaining) {
-      throw new AppError(`Pembayaran melebihi sisa ${c.label.toLowerCase()} (${formatRupiah(debt.remaining)})`, {
-        amount: `Maksimal ${formatRupiah(debt.remaining)}`,
+      throw new AppError(`Pembayaran melebihi sisa ${c.label.toLowerCase()} (${formatMoney(debt.remaining, tx.currency)})`, {
+        amount: `Maksimal ${formatMoney(debt.remaining, tx.currency)}`,
       });
     }
     const occurredAt = await resolveOccurredAt(tx, input.occurredAt);
@@ -337,7 +337,7 @@ export async function payDebt(ctx: ServiceCtx, kind: DebtKind, id: string, rawIn
       action: `${kind}.paid`,
       entityType: kind,
       entityId: id,
-      entityLabel: `${debt.contactName} – ${formatRupiah(input.amount)}`,
+      entityLabel: `${debt.contactName} – ${formatMoney(input.amount, tx.currency)}`,
       before: { remaining: debt.remaining },
       after: { remaining: remainingAfter, method: input.method },
     });
@@ -369,7 +369,7 @@ export async function voidDebtPayment(ctx: ServiceCtx, kind: DebtKind, paymentId
       action: `${kind}.payment_voided`,
       entityType: kind,
       entityId: p.parentId,
-      entityLabel: formatRupiah(p.amount),
+      entityLabel: formatMoney(p.amount, tx.currency),
       after: { reason },
     });
   });
@@ -402,7 +402,7 @@ export async function voidDebtRow(
   const d = debt ?? (await getDebt(ctx, kind, id));
   if (d.paid > 0) {
     throw new AppError(
-      `${c.label} ${d.contactName} sudah dibayar ${formatRupiah(d.paid)}. Batalkan pembayarannya terlebih dahulu.`,
+      `${c.label} ${d.contactName} sudah dibayar ${formatMoney(d.paid, ctx.currency)}. Batalkan pembayarannya terlebih dahulu.`,
     );
   }
   await ctx.db

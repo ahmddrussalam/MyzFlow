@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import { readParams, type SearchParams } from "@/lib/utils";
 import { requireAuth } from "@/server/auth/session";
 import { CashBookPage } from "../cash-book";
 
-export const metadata: Metadata = { title: "Pemasukan" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Pemasukan") };
+}
 
 export default async function IncomePage({ searchParams }: { searchParams: SearchParams }) {
   const auth = await requireAuth();

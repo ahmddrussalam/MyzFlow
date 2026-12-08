@@ -17,10 +17,12 @@ import { MoneyInput, useAction } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/form-controls";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { createPurchaseAction } from "@/server/actions/transactions";
 
+import { useT } from "@/i18n/client";
+import { useCurrency } from "@/components/currency";
 interface Line {
   key: string;
   productId: string;
@@ -40,6 +42,8 @@ export function PurchaseForm({
   suppliers: Array<{ id: string; name: string }>;
   nowLocal: string;
 }) {
+  const { t } = useT();
+  const currency = useCurrency();
   const router = useRouter();
   const { run, pending, fieldErrors } = useAction();
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -66,7 +70,7 @@ export function PurchaseForm({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
       <Card>
-        <CardHeader title="Pilih barang yang dibeli" description="Belum ada di daftar? Tambahkan dulu di Semua Barang." />
+        <CardHeader title={t("Pilih barang yang dibeli")} description={t("Belum ada di daftar? Tambahkan dulu di Semua Barang.")} />
         <CardBody>
           <ProductPicker products={products} onPick={add} priceOf={(p) => p.buyPrice} />
         </CardBody>
@@ -74,13 +78,12 @@ export function PurchaseForm({
 
       <div className="space-y-4">
         <Card>
-          <CardHeader title={`Barang masuk (${lines.length})`} />
+          <CardHeader title={t("Barang masuk ({n})", { n: lines.length })} />
           <CardBody className="pt-3">
             {lines.length === 0 ? (
               <div className="flex flex-col items-center py-8 text-center text-sm text-muted-foreground">
                 <PackagePlus className="mb-2 size-6" />
-                Belum ada barang.
-              </div>
+                {t("Belum ada barang.")}</div>
             ) : (
               <ul className="space-y-3">
                 {lines.map((l) => {
@@ -100,10 +103,10 @@ export function PurchaseForm({
                         />
                       </div>
                       <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-3">
-                        <MoneyInput value={l.unitCost} onChange={(unitCost) => update(l.key, { unitCost })} aria-label={`Harga beli per ${l.unitName}`} className="h-9" />
-                        <span className="text-sm font-semibold num">{formatRupiah(l.qty * l.unitCost)}</span>
+                        <MoneyInput value={l.unitCost} onChange={(unitCost) => update(l.key, { unitCost })} aria-label={t("Harga beli per {unit}", { unit: l.unitName })} className="h-9" />
+                        <span className="text-sm font-semibold num">{formatMoney(l.qty * l.unitCost, currency)}</span>
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground">Harga beli per {l.unitName}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{t("Harga beli per {unit}", { unit: l.unitName })}</p>
                     </li>
                   );
                 })}
@@ -115,14 +118,14 @@ export function PurchaseForm({
         <Card>
           <CardBody className="space-y-4">
             <div className="flex justify-between text-base font-semibold">
-              <span>Total pembelian</span>
-              <span className="num">{formatRupiah(total)}</span>
+              <span>{t("Total pembelian")}</span>
+              <span className="num">{formatMoney(total, currency)}</span>
             </div>
-            <Field label="Supplier" htmlFor="supplier" error={fieldErrors.supplierId} hint={unpaid > 0 ? "Wajib karena belum lunas" : "Opsional"}>
+            <Field label={t("Supplier")} htmlFor="supplier" error={fieldErrors.supplierId} hint={unpaid > 0 ? t("Wajib karena belum lunas") : t("Opsional")}>
               <ContactPicker id="supplier" kind="supplier" contacts={suppliers} value={supplierId} onChange={setSupplierId} error={fieldErrors.supplierId} />
             </Field>
             <div>
-              <p className="mb-2 text-[13px] font-medium">Pembayaran ke supplier</p>
+              <p className="mb-2 text-[13px] font-medium">{t("Pembayaran ke supplier")}</p>
               <PaymentsEditor payments={payments} onChange={setPayments} due={total} />
             </div>
             {lines.length > 0 && unpaid !== 0 && (
@@ -132,19 +135,18 @@ export function PurchaseForm({
                 ) : (
                   <div className="space-y-3">
                     <p>
-                      Belum dibayar <b className="num">{formatRupiah(unpaid)}</b> → dicatat sebagai <b>utang</b> ke supplier.
-                    </p>
-                    <Field label="Jatuh tempo" htmlFor="po-due">
+                      {t("Belum dibayar")}{" "}<b className="num">{formatMoney(unpaid, currency)}</b> {" "}{t("→ dicatat sebagai")}{" "}<b>{t("utang")}</b> {" "}{t("ke supplier.")}</p>
+                    <Field label={t("Jatuh tempo")} htmlFor="po-due">
                       <Input id="po-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                     </Field>
                   </div>
                 )}
               </div>
             )}
-            <Field label="Catatan" htmlFor="po-note">
-              <Textarea id="po-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="No. nota supplier, dll." />
+            <Field label={t("Catatan")} htmlFor="po-note">
+              <Textarea id="po-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("No. nota supplier, dll.")} />
             </Field>
-            <Field label="Waktu pembelian" htmlFor="po-time" hint="Kosongkan untuk waktu sekarang" error={fieldErrors.occurredAt}>
+            <Field label={t("Waktu pembelian")} htmlFor="po-time" hint={t("Kosongkan untuk waktu sekarang")} error={fieldErrors.occurredAt}>
               <Input id="po-time" type="datetime-local" max={nowLocal} value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} />
             </Field>
             <Button
@@ -162,11 +164,11 @@ export function PurchaseForm({
                       note: note || null,
                       occurredAt: occurredAt || null,
                     }),
-                  { success: "Pembelian tersimpan, stok bertambah", onSuccess: (d) => router.push(`/purchases/${d.id}`) },
+                  { success: t("Pembelian tersimpan, stok bertambah"), onSuccess: (d) => router.push(`/purchases/${d.id}`) },
                 )
               }
             >
-              {pending ? "Menyimpan…" : "Simpan pembelian"}
+              {pending ? t("Menyimpan…") : t("Simpan pembelian")}
             </Button>
           </CardBody>
         </Card>

@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { parseLocalDate } from "@/lib/dates";
-import { formatRupiah } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { toBaseQty } from "@/lib/units";
 import { cashEntries, productUnits, products, purchaseItems, purchases, sales, suppliers, users } from "../db/schema";
 import { AppError, parseInput } from "../errors";
@@ -76,7 +76,7 @@ export async function createPurchase(ctx: ServiceCtx, rawInput: unknown) {
     let supplier: { id: string; name: string } | null = null;
     if (input.supplierId) supplier = await assertActiveContact(tx, "supplier", input.supplierId);
     if (paid < total && !supplier) {
-      throw new AppError(`Masih kurang ${formatRupiah(total - paid)}. Pilih supplier untuk mencatatnya sebagai utang.`, {
+      throw new AppError(`Masih kurang ${formatMoney(total - paid, tx.currency)}. Pilih supplier untuk mencatatnya sebagai utang.`, {
         supplierId: "Wajib untuk pembelian yang belum lunas",
       });
     }
@@ -167,7 +167,7 @@ export async function createPurchase(ctx: ServiceCtx, rawInput: unknown) {
       action: "purchase.created",
       entityType: "purchase",
       entityId: purchase.id,
-      entityLabel: `${number} – ${formatRupiah(total)}`,
+      entityLabel: `${number} – ${formatMoney(total, tx.currency)}`,
       after: { total, paid, supplier: supplier?.name, items: lines.map((l) => `${l.product.name} × ${l.qty} ${l.unitName}`) },
     });
     return purchase;
@@ -215,7 +215,7 @@ export async function voidPurchase(ctx: ServiceCtx, id: string, rawInput: unknow
       action: "purchase.voided",
       entityType: "purchase",
       entityId: id,
-      entityLabel: `${purchase.number} – ${formatRupiah(purchase.total)}`,
+      entityLabel: `${purchase.number} – ${formatMoney(purchase.total, tx.currency)}`,
       after: { reason },
     });
   });

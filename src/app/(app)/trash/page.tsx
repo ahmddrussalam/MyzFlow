@@ -12,9 +12,14 @@ import { requireAuth } from "@/server/auth/session";
 import { listTrash, trashTypeLabel, trashTypes, type TrashType } from "@/server/services/trash";
 import { TrashActions } from "./trash-actions";
 
-export const metadata: Metadata = { title: "Sampah" };
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("Sampah") };
+}
 
 export default async function TrashPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getT();
   const auth = await requireAuth();
   const params = await readParams(searchParams);
   const type = trashTypes.includes(params.type as TrashType) ? (params.type as TrashType) : undefined;
@@ -24,18 +29,18 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
   return (
     <>
       <PageHeader
-        title="Sampah"
-        description="Data yang dihapus disimpan di sini dan bisa dipulihkan. Penjualan & pembelian tidak dihapus, melainkan dibatalkan agar jejaknya tetap ada."
+        title={<T>{"Sampah"}</T>}
+        description={<T>{"Data yang dihapus disimpan di sini dan bisa dipulihkan. Penjualan & pembelian tidak dihapus, melainkan dibatalkan agar jejaknya tetap ada."}</T>}
       />
       <Card>
         <div className="border-b border-border p-3 sm:p-4">
           <FilterBar>
             <div className="sm:w-52">
-              <Select name="type" defaultValue={type ?? ""} aria-label="Jenis data">
-                <option value="">Semua jenis</option>
-                {trashTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {trashTypeLabel[t]}
+              <Select name="type" defaultValue={type ?? ""} aria-label={t("Jenis data")}>
+                <option value="">{t("Semua jenis")}</option>
+                {trashTypes.map((ty) => (
+                  <option key={ty} value={ty}>
+                    {t(trashTypeLabel[ty])}
                   </option>
                 ))}
               </Select>
@@ -43,18 +48,18 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
           </FilterBar>
         </div>
         {items.length === 0 ? (
-          <EmptyState icon={Trash2} title="Sampah kosong" description="Tidak ada data yang dihapus." />
+          <EmptyState icon={Trash2} title={<T>{"Sampah kosong"}</T>} description={<T>{"Tidak ada data yang dihapus."}</T>} />
         ) : (
           <>
             <div className="hidden md:block">
               <Table>
                 <THead>
                   <tr>
-                    <TH>Data</TH>
-                    <TH>Jenis</TH>
-                    <TH>Dihapus</TH>
-                    <TH>Oleh</TH>
-                    <TH className="text-right">Aksi</TH>
+                    <TH><T>{"Data"}</T></TH>
+                    <TH><T>{"Jenis"}</T></TH>
+                    <TH><T>{"Dihapus"}</T></TH>
+                    <TH><T>{"Oleh"}</T></TH>
+                    <TH className="text-right"><T>{"Aksi"}</T></TH>
                   </tr>
                 </THead>
                 <TBody>
@@ -65,9 +70,9 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
                         {i.detail && <div className="text-xs text-muted-foreground">{i.detail}</div>}
                       </TD>
                       <TD>
-                        <Badge>{trashTypeLabel[i.type]}</Badge>
+                        <Badge>{t(trashTypeLabel[i.type])}</Badge>
                       </TD>
-                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(i.deletedAt, offset)}</TD>
+                      <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(i.deletedAt, offset, auth.locale)}</TD>
                       <TD className="text-muted-foreground">{i.deletedBy ?? "—"}</TD>
                       <TD>
                         <TrashActions type={i.type} id={i.id} label={i.label} />
@@ -84,7 +89,7 @@ export default async function TrashPage({ searchParams }: { searchParams: Search
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{i.label}</p>
                       <p className="text-xs text-muted-foreground">
-                        {trashTypeLabel[i.type]} · {formatDateTime(i.deletedAt, offset)}
+                        {t(trashTypeLabel[i.type])} · {formatDateTime(i.deletedAt, offset, auth.locale)}
                       </p>
                     </div>
                   </div>

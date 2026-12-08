@@ -5,9 +5,11 @@ import { useState } from "react";
 import { CircleAlert, UserPlus } from "lucide-react";
 import { useAction } from "@/components/forms";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/form-controls";
+import { Field, Input, Select } from "@/components/ui/form-controls";
+import { currencies, currencyMeta, type Currency } from "@/lib/money";
 import { demoLoginAction, loginAction, registerAction } from "@/server/actions/auth";
 
+import { useT } from "@/i18n/client";
 function Notice({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div role="alert" className="mt-6 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
@@ -21,6 +23,7 @@ function Notice({ children, action }: { children: React.ReactNode; action?: Reac
 }
 
 export function LoginForm({ demo }: { demo: boolean }) {
+  const { t } = useT();
   const { run, pending, fieldErrors } = useAction();
   const demoLogin = useAction();
   const [form, setForm] = useState({ email: "", password: "" });
@@ -28,21 +31,19 @@ export function LoginForm({ demo }: { demo: boolean }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Masuk</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Kelola toko Anda dari HP maupun laptop.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("Masuk")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t("Kelola toko Anda dari HP maupun laptop.")}</p>
 
       {notFound && (
         <Notice
           action={
             <Button asChild size="sm">
               <Link href={`/register?email=${encodeURIComponent(notFound)}`}>
-                <UserPlus /> Daftar sekarang
-              </Link>
+                <UserPlus /> {" "}{t("Daftar sekarang")}</Link>
             </Button>
           }
         >
-          Akun <b>{notFound}</b> tidak ditemukan. Belum punya akun? Daftar gratis dulu, lalu Anda langsung masuk.
-        </Notice>
+          {t("Akun")}{" "}<b>{notFound}</b> {" "}{t("tidak ditemukan. Belum punya akun? Daftar gratis dulu, lalu Anda langsung masuk.")}</Notice>
       )}
 
       <form
@@ -55,7 +56,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
           });
         }}
       >
-        <Field label="Email" htmlFor="email" error={fieldErrors.email}>
+        <Field label={t("Email")} htmlFor="email" error={fieldErrors.email}>
           <Input
             id="email"
             type="email"
@@ -66,7 +67,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
         </Field>
-        <Field label="Password" htmlFor="password" error={fieldErrors.password}>
+        <Field label={t("Password")} htmlFor="password" error={fieldErrors.password}>
           <Input
             id="password"
             type="password"
@@ -78,7 +79,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
           />
         </Field>
         <Button type="submit" className="w-full" size="lg" loading={pending} disabled={demoLogin.pending}>
-          {pending ? "Memeriksa…" : "Masuk"}
+          {pending ? t("Memeriksa…") : t("Masuk")}
         </Button>
       </form>
       {demo && (
@@ -90,39 +91,38 @@ export function LoginForm({ demo }: { demo: boolean }) {
           disabled={pending}
           onClick={() => demoLogin.run(() => demoLoginAction())}
         >
-          {demoLogin.pending ? "Membuka toko demo…" : "Coba dengan akun demo"}
+          {demoLogin.pending ? t("Membuka toko demo…") : t("Coba dengan akun demo")}
         </Button>
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Belum punya akun?{" "}
+        {t("Belum punya akun?")}{" "}
         <Link href="/register" className="font-medium text-primary hover:underline">
-          Daftar gratis
-        </Link>
+          {t("Daftar gratis")}</Link>
       </p>
     </div>
   );
 }
 
 export function RegisterForm({ initialEmail = "" }: { initialEmail?: string }) {
+  const { t, locale } = useT();
   const { run, pending, fieldErrors } = useAction();
-  const [form, setForm] = useState({ name: "", storeName: "", email: initialEmail, password: "" });
+  const [form, setForm] = useState({ name: "", storeName: "", email: initialEmail, password: "", currency: (locale === "en" ? "USD" : "IDR") as Currency });
   const [taken, setTaken] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Buat akun</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Satu akun untuk satu toko. Data langsung tersimpan di server.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("Buat akun")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t("Satu akun untuk satu toko. Data langsung tersimpan di server.")}</p>
 
       {taken && (
         <Notice
           action={
             <Button asChild size="sm" variant="secondary">
-              <Link href="/login">Masuk dengan akun ini</Link>
+              <Link href="/login">{t("Masuk dengan akun ini")}</Link>
             </Button>
           }
         >
-          Email <b>{form.email.trim().toLowerCase()}</b> sudah terdaftar. Silakan masuk, atau pakai email lain.
-        </Notice>
+          {t("Email")}{" "}<b>{form.email.trim().toLowerCase()}</b> {" "}{t("sudah terdaftar. Silakan masuk, atau pakai email lain.")}</Notice>
       )}
 
       <form
@@ -133,16 +133,25 @@ export function RegisterForm({ initialEmail = "" }: { initialEmail?: string }) {
           run(() => registerAction(form), { onError: (code) => setTaken(code === "email_taken") });
         }}
       >
-        <Field label="Nama Anda" htmlFor="name" error={fieldErrors.name}>
+        <Field label={t("Nama Anda")} htmlFor="name" error={fieldErrors.name}>
           <Input id="name" autoComplete="name" required value={form.name} onChange={set("name")} autoFocus />
         </Field>
-        <Field label="Nama toko" htmlFor="storeName" error={fieldErrors.storeName}>
-          <Input id="storeName" required value={form.storeName} onChange={set("storeName")} placeholder="Toko Berkah Jaya" />
+        <Field label={t("Nama toko")} htmlFor="storeName" error={fieldErrors.storeName}>
+          <Input id="storeName" required value={form.storeName} onChange={set("storeName")} placeholder={t("Toko Berkah Jaya")} />
         </Field>
-        <Field label="Email" htmlFor="email" error={fieldErrors.email}>
+        <Field label={t("Mata uang toko")} htmlFor="currency" error={fieldErrors.currency} hint={t("Tidak bisa diganti setelah ada barang atau transaksi.")}>
+          <Select id="currency" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as Currency })}>
+            {currencies.map((c) => (
+              <option key={c} value={c}>
+                {currencyMeta[c].name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t("Email")} htmlFor="email" error={fieldErrors.email}>
           <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
         </Field>
-        <Field label="Password" htmlFor="password" error={fieldErrors.password} hint="Minimal 8 karakter">
+        <Field label={t("Password")} htmlFor="password" error={fieldErrors.password} hint={t("Minimal 8 karakter")}>
           <Input
             id="password"
             type="password"
@@ -154,14 +163,13 @@ export function RegisterForm({ initialEmail = "" }: { initialEmail?: string }) {
           />
         </Field>
         <Button type="submit" className="w-full" size="lg" loading={pending} disabled={pending}>
-          {pending ? "Membuat akun…" : "Daftar & mulai"}
+          {pending ? t("Membuat akun…") : t("Daftar & mulai")}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Sudah punya akun?{" "}
+        {t("Sudah punya akun?")}{" "}
         <Link href="/login" className="font-medium text-primary hover:underline">
-          Masuk
-        </Link>
+          {t("Masuk")}</Link>
       </p>
     </div>
   );

@@ -16,6 +16,7 @@ import {
 } from "../services/auth";
 import { AppError, type ActionResult } from "../errors";
 import { runAction, toFailure } from "./run";
+import { getT } from "@/i18n/server";
 
 const DEMO_EMAIL = () => (process.env.DEMO_EMAIL ?? "demo@myzflow.app").toLowerCase();
 
@@ -35,7 +36,7 @@ export async function registerAction(input: unknown): Promise<ActionResult> {
     const { token, expiresAt } = await createSession(db, userId);
     await setSessionCookie(token, expiresAt);
   } catch (err) {
-    return toFailure(err);
+    return toFailure(err, await getT());
   }
   redirect("/dashboard");
 }
@@ -47,14 +48,14 @@ export async function loginAction(input: unknown): Promise<ActionResult> {
     const { token, expiresAt } = await createSession(db, userId);
     await setSessionCookie(token, expiresAt);
   } catch (err) {
-    return toFailure(err);
+    return toFailure(err, await getT());
   }
   redirect("/dashboard");
 }
 
 /** One-click login into the seeded demo store, only when DEMO_LOGIN=true. */
 export async function demoLoginAction(): Promise<ActionResult> {
-  if (process.env.DEMO_LOGIN !== "true") return { ok: false, error: "Akun demo tidak aktif" };
+  if (process.env.DEMO_LOGIN !== "true") return { ok: false, error: (await getT())("Akun demo tidak aktif") };
   return loginAction({ email: DEMO_EMAIL(), password: process.env.DEMO_PASSWORD ?? "demo12345" });
 }
 

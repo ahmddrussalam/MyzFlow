@@ -12,6 +12,8 @@ import type { AuthContext } from "@/server/auth/session";
 import { listCashCategories, listCashEntries, type Direction } from "@/server/services/cash";
 import { CashEntryDialog, CashEntryRowActions } from "./cash-entry-dialog";
 
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 function sourceHref(type: CashSource, id: string | null, parentId: string | null) {
   if (type === "sale" && id) return `/sales/${id}`;
   if (type === "purchase" && id) return `/purchases/${id}`;
@@ -30,6 +32,7 @@ export async function CashBookPage({
   params: Record<string, string | undefined>;
   direction: Direction;
 }) {
+  const t = await getT();
   const [data, categories] = await Promise.all([
     listCashEntries(auth.ctx, direction, params as Parameters<typeof listCashEntries>[2]),
     listCashCategories(auth.ctx, direction),
@@ -43,21 +46,21 @@ export async function CashBookPage({
   return (
     <>
       <PageHeader
-        title={isIn ? "Pemasukan" : "Pengeluaran"}
+        title={isIn ? <T>{"Pemasukan"}</T> : <T>{"Pengeluaran"}</T>}
         description={
           isIn
-            ? "Semua uang yang benar-benar diterima. Penjualan & pembayaran piutang tercatat otomatis."
-            : "Semua uang yang benar-benar dibayarkan. Pembelian stok & pembayaran utang tercatat otomatis."
+            ? <T>{"Semua uang yang benar-benar diterima. Penjualan & pembayaran piutang tercatat otomatis."}</T>
+            : <T>{"Semua uang yang benar-benar dibayarkan. Pembelian stok & pembayaran utang tercatat otomatis."}</T>
         }
         actions={<CashEntryDialog direction={direction} categories={manualCategories} nowLocal={nowLocal} />}
       />
       <Card>
         <div className="border-b border-border p-3 sm:p-4">
-          <FilterBar searchPlaceholder="Cari keterangan…">
+          <FilterBar searchPlaceholder={t("Cari keterangan…")}>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <div className="sm:w-48">
-                <Select name="categoryId" defaultValue={params.categoryId ?? ""} aria-label="Kategori">
-                  <option value="">Semua kategori</option>
+                <Select name="categoryId" defaultValue={params.categoryId ?? ""} aria-label={t("Kategori")}>
+                  <option value="">{t("Semua kategori")}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -66,40 +69,40 @@ export async function CashBookPage({
                 </Select>
               </div>
               <div className="sm:w-36">
-                <Select name="method" defaultValue={params.method ?? ""} aria-label="Metode">
-                  <option value="">Semua metode</option>
+                <Select name="method" defaultValue={params.method ?? ""} aria-label={t("Metode")}>
+                  <option value="">{t("Semua metode")}</option>
                   {paymentMethods.map((m) => (
                     <option key={m} value={m}>
-                      {paymentMethodLabel[m]}
+                      {t(paymentMethodLabel[m])}
                     </option>
                   ))}
                 </Select>
               </div>
-              <Input type="date" name="from" defaultValue={params.from} aria-label="Dari tanggal" className="sm:w-40" />
-              <Input type="date" name="to" defaultValue={params.to} aria-label="Sampai tanggal" className="sm:w-40" />
+              <Input type="date" name="from" defaultValue={params.from} aria-label={t("Dari tanggal")} className="sm:w-40" />
+              <Input type="date" name="to" defaultValue={params.to} aria-label={t("Sampai tanggal")} className="sm:w-40" />
             </div>
           </FilterBar>
         </div>
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-sm sm:px-5">
-          <span className="text-muted-foreground">{data.total} catatan</span>
+          <span className="text-muted-foreground">{data.total} {" "}<T>{"catatan"}</T></span>
           <span>
-            Total {isIn ? "pemasukan" : "pengeluaran"}{" "}
+            <T>{"Total"}</T>{" "}{isIn ? "pemasukan" : "pengeluaran"}{" "}
             <Money value={data.sum} className={isIn ? "font-semibold text-success" : "font-semibold text-danger"} />
           </span>
         </div>
         {data.rows.length === 0 ? (
-          <EmptyState icon={isIn ? ArrowDownLeft : ArrowUpRight} title={`Belum ada ${isIn ? "pemasukan" : "pengeluaran"}`} description="Coba ubah filter, atau tambahkan catatan baru." />
+          <EmptyState icon={isIn ? ArrowDownLeft : ArrowUpRight} title={t(isIn ? "Belum ada pemasukan" : "Belum ada pengeluaran")} description={<T>{"Coba ubah filter, atau tambahkan catatan baru."}</T>} />
         ) : (
           <>
             <div className="hidden md:block">
               <Table>
                 <THead>
                   <tr>
-                    <TH>Waktu</TH>
-                    <TH>Kategori</TH>
-                    <TH>Keterangan</TH>
-                    <TH>Metode</TH>
-                    <TH className="text-right">Nominal</TH>
+                    <TH><T>{"Waktu"}</T></TH>
+                    <TH><T>{"Kategori"}</T></TH>
+                    <TH><T>{"Keterangan"}</T></TH>
+                    <TH><T>{"Metode"}</T></TH>
+                    <TH className="text-right"><T>{"Nominal"}</T></TH>
                     <TH className="w-24" />
                   </tr>
                 </THead>
@@ -108,12 +111,12 @@ export async function CashBookPage({
                     const href = sourceHref(e.sourceType, e.sourceId, e.sourceParentId);
                     return (
                       <TR key={e.id}>
-                        <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(e.occurredAt, offset)}</TD>
+                        <TD className="whitespace-nowrap text-muted-foreground">{formatDateTime(e.occurredAt, offset, auth.locale)}</TD>
                         <TD>
                           <div className="font-medium">{e.categoryName}</div>
                           {e.sourceType !== "manual" && (
                             <Badge tone="primary" className="mt-0.5">
-                              Otomatis · {cashSourceLabel[e.sourceType]}
+                              <T>{"Otomatis ·"}</T>{" "}{t(cashSourceLabel[e.sourceType])}
                             </Badge>
                           )}
                         </TD>
@@ -126,7 +129,7 @@ export async function CashBookPage({
                             e.description ?? "—"
                           )}
                         </TD>
-                        <TD>{paymentMethodLabel[e.method as PaymentMethod]}</TD>
+                        <TD>{t(paymentMethodLabel[e.method as PaymentMethod])}</TD>
                         <TD className="text-right font-medium">
                           <Money value={e.amount} />
                         </TD>
@@ -161,7 +164,7 @@ export async function CashBookPage({
                   title={e.categoryName}
                   meta={
                     <>
-                      {formatDateTime(e.occurredAt, offset)} · {paymentMethodLabel[e.method as PaymentMethod]}
+                      {formatDateTime(e.occurredAt, offset, auth.locale)} · {t(paymentMethodLabel[e.method as PaymentMethod])}
                       {e.description && <span className="block truncate">{e.description}</span>}
                     </>
                   }
@@ -182,7 +185,7 @@ export async function CashBookPage({
                         }}
                       />
                     ) : (
-                      <Badge tone="primary">Otomatis</Badge>
+                      <Badge tone="primary"><T>{"Otomatis"}</T></Badge>
                     )
                   }
                 />
