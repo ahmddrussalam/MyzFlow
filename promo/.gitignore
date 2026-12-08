@@ -1,0 +1,8 @@
+node_modules/
+out/
+# Voice-over and music are your own files (and may be licensed); keep them out of git.
+public/voice/*
+!public/voice/.gitkeep
+public/music.*
+# Screen footage is regenerated with `npm run footage` (needs the app running).
+public/footage/*.mp4

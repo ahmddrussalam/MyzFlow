@@ -1,0 +1,152 @@
+{
+  "fps": 30,
+  "durationInFrames": 2821,
+  "mode": "estimate",
+  "music": null,
+  "scenes": [
+    {
+      "key": "hook",
+      "from": 0,
+      "dur": 294,
+      "voiceAt": 18,
+      "speech": 8.4,
+      "voice": null,
+      "clip": null
+    },
+    {
+      "key": "intro",
+      "from": 294,
+      "dur": 202,
+      "voiceAt": 11,
+      "speech": 5.6,
+      "voice": null,
+      "clip": null
+    },
+    {
+      "key": "demo",
+      "from": 496,
+      "dur": 181,
+      "voiceAt": 11,
+      "speech": 5.133,
+      "voice": null,
+      "clip": {
+        "start": 0,
+        "end": 3.267
+      }
+    },
+    {
+      "key": "tour",
+      "from": 677,
+      "dur": 187,
+      "voiceAt": 11,
+      "speech": 5.333,
+      "voice": null,
+      "clip": {
+        "start": 3.267,
+        "end": 7.761
+      }
+    },
+    {
+      "key": "dashboard",
+      "from": 864,
+      "dur": 219,
+      "voiceAt": 11,
+      "speech": 6.4,
+      "voice": null,
+      "clip": {
+        "start": 7.761,
+        "end": 11.85
+      }
+    },
+    {
+      "key": "cashier",
+      "from": 1083,
+      "dur": 249,
+      "voiceAt": 11,
+      "speech": 7.4,
+      "voice": null,
+      "clip": {
+        "start": 11.85,
+        "end": 21.359
+      }
+    },
+    {
+      "key": "saved",
+      "from": 1332,
+      "dur": 221,
+      "voiceAt": 11,
+      "speech": 6.467,
+      "voice": null,
+      "clip": {
+        "start": 21.359,
+        "end": 25.781
+      }
+    },
+    {
+      "key": "stock",
+      "from": 1553,
+      "dur": 243,
+      "voiceAt": 11,
+      "speech": 7.2,
+      "voice": null,
+      "clip": {
+        "start": 25.781,
+        "end": 33.722
+      }
+    },
+    {
+      "key": "debts",
+      "from": 1796,
+      "dur": 227,
+      "voiceAt": 11,
+      "speech": 6.667,
+      "voice": null,
+      "clip": {
+        "start": 33.722,
+        "end": 38.941
+      }
+    },
+    {
+      "key": "reports",
+      "from": 2023,
+      "dur": 229,
+      "voiceAt": 11,
+      "speech": 6.733,
+      "voice": null,
+      "clip": {
+        "start": 38.941,
+        "end": 44.766
+      }
+    },
+    {
+      "key": "extras",
+      "from": 2252,
+      "dur": 213,
+      "voiceAt": 11,
+      "speech": 6.2,
+      "voice": null,
+      "clip": {
+        "start": 44.766,
+        "end": 55.199
+      }
+    },
+    {
+      "key": "mobile",
+      "from": 2465,
+      "dur": 143,
+      "voiceAt": 11,
+      "speech": 3.6,
+      "voice": null,
+      "clip": null
+    },
+    {
+      "key": "cta",
+      "from": 2608,
+      "dur": 213,
+      "voiceAt": 11,
+      "speech": 5.933,
+      "voice": null,
+      "clip": null
+    }
+  ]
+}

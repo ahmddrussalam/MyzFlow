@@ -1,0 +1,51 @@
+{
+  "width": 1600,
+  "height": 900,
+  "scenes": [
+    {
+      "key": "demo",
+      "start": 0,
+      "end": 3.267
+    },
+    {
+      "key": "tour",
+      "start": 3.267,
+      "end": 7.761
+    },
+    {
+      "key": "dashboard",
+      "start": 7.761,
+      "end": 11.85
+    },
+    {
+      "key": "cashier",
+      "start": 11.85,
+      "end": 21.359
+    },
+    {
+      "key": "saved",
+      "start": 21.359,
+      "end": 25.781
+    },
+    {
+      "key": "stock",
+      "start": 25.781,
+      "end": 33.722
+    },
+    {
+      "key": "debts",
+      "start": 33.722,
+      "end": 38.941
+    },
+    {
+      "key": "reports",
+      "start": 38.941,
+      "end": 44.766
+    },
+    {
+      "key": "extras",
+      "start": 44.766,
+      "end": 55.199
+    }
+  ]
+}

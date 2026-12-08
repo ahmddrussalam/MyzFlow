@@ -4,6 +4,8 @@
  *   npx tsx scripts/record-video.ts id     → catatan/video/myzflow-id.mp4 (+ .srt, narasi)
  *   npx tsx scripts/record-video.ts en     → catatan/video/myzflow-en.mp4 (+ .srt, narration)
  *   add --clean to leave subtitles out of the picture (the .srt is still written)
+ *   add --footage to record clean screen footage for the Remotion edit in promo/
+ *     (no cards, no subtitles; writes promo/public/footage/main.mp4 + promo/src/footage.json)
  * Needs Microsoft Edge and ffmpeg (FFMPEG env var or on PATH).
  */
 import { chromium, type Locator, type Page } from "playwright-core";
@@ -13,6 +15,8 @@ import path from "node:path";
 
 const lang = (process.argv[2] === "en" ? "en" : "id") as "id" | "en";
 const clean = process.argv.includes("--clean");
+const footage = process.argv.includes("--footage");
+const PROMO = path.join(process.cwd(), "promo");
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = path.join(process.cwd(), "catatan", "video");
 const FFMPEG = findFfmpeg();
@@ -34,7 +38,9 @@ function findFfmpeg(): string {
   }
   return candidates.find((c) => existsSync(c)) ?? "ffmpeg";
 }
-const VIEW = { width: 1280, height: 720 };
+const VIEW = footage ? { width: 1600, height: 900 } : { width: 1280, height: 720 };
+/** Scenes that are pure motion graphics in the Remotion edit, so they are not recorded as footage. */
+const CARD_SCENES = new Set(["hook", "intro", "mobile", "cta"]);
 
 // ── Script ────────────────────────────────────────────────────────────────
 // `say` is what the voice-over reads (for TTS), `sub` what the subtitle shows.
@@ -247,6 +253,7 @@ const cues: Cue[] = [];
 const scenes: Array<{ key: string; start: number; end: number; say: string }> = [];
 
 async function scene(key: keyof typeof S, run: () => Promise<void>) {
+  if (footage && CARD_SCENES.has(key)) return;
   const line = S[key][lang];
   const chunks = chunk(line.sub ?? line.say);
   const lead = 250;
@@ -257,9 +264,10 @@ async function scene(key: keyof typeof S, run: () => Promise<void>) {
     return c;
   });
   const start = Date.now();
-  if (!clean) await page.evaluate((s) => sessionStorage.setItem("vid-cap", JSON.stringify(s)), { start, chunks: timed });
+  if (!clean && !footage) await page.evaluate((s) => sessionStorage.setItem("vid-cap", JSON.stringify(s)), { start, chunks: timed });
   await run();
-  const minEnd = start + at + 500;
+  // Footage only needs the action plus a short hold; the edit sets the real length from the voice-over.
+  const minEnd = footage ? Date.now() + 700 : start + at + 500;
   if (Date.now() < minEnd) await sleep(minEnd - Date.now());
   const end = Date.now();
   timed.forEach((c, i) => cues.push({ start: start + c.at, end: i + 1 < timed.length ? start + timed[i + 1].at : end - 120, text: c.text }));
@@ -288,7 +296,9 @@ async function main() {
     await pp.goto(BASE + p, { waitUntil: "networkidle" });
     if (p === "/dashboard" || p === "/sales/new") {
       await sleep(800);
-      shots.push("data:image/png;base64," + (await pp.screenshot()).toString("base64"));
+      const png = await pp.screenshot();
+      shots.push("data:image/png;base64," + png.toString("base64"));
+      if (footage) writeFileSync(path.join(PROMO, "public", `phone-${shots.length}.png`), png);
     }
   }
   await phone.close();
@@ -431,6 +441,19 @@ async function main() {
   await ctx.close();
   const raw = await video.path();
   await browser.close();
+
+  if (footage) {
+    // Keep the native 1600×900 frames; Remotion scales and zooms them.
+    const first = scenes[0].start, last = scenes.at(-1)!.end;
+    const out = path.join(PROMO, "public", "footage", "main.mp4");
+    mkdirSync(path.dirname(out), { recursive: true });
+    execFileSync(FFMPEG, ["-y", "-ss", ((first - t0) / 1000).toFixed(3), "-i", raw, "-t", ((last - first) / 1000).toFixed(3), "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-g", "15", "-an", out], { stdio: "ignore" });
+    rmSync(tmpDir, { recursive: true, force: true });
+    const json = { width: VIEW.width, height: VIEW.height, scenes: scenes.map((sc) => ({ key: sc.key, start: +((sc.start - first) / 1000).toFixed(3), end: +((sc.end - first) / 1000).toFixed(3) })) };
+    writeFileSync(path.join(PROMO, "src", "footage.json"), JSON.stringify(json, null, 2));
+    console.log(`✓ promo/public/footage/main.mp4 (${((last - first) / 1000).toFixed(1)} s, ${scenes.length} scenes)`);
+    return;
+  }
 
   // 3. Encode: trim the warm-up before the first scene, 30 fps H.264.
   const base = `myzflow-${lang}${clean ? "-clean" : ""}`;
