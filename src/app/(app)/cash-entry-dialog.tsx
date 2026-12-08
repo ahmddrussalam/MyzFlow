@@ -104,7 +104,7 @@ export function CashEntryDialog({
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || v.amount <= 0 || !v.categoryId}>
+            <Button type="submit" loading={pending} disabled={pending || v.amount <= 0 || !v.categoryId}>
               {pending ? "Menyimpan…" : "Simpan"}
             </Button>
           </DialogFooter>

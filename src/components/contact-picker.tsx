@@ -64,7 +64,7 @@ export function ContactPicker({
                 Batal
               </Button>
               <Button
-                disabled={pending || !name.trim()}
+                loading={pending} disabled={pending || !name.trim()}
                 onClick={() =>
                   run(() => createContactAction(kind, { name, phone: phone || null }), {
                     success: `${kind === "customer" ? "Pelanggan" : "Supplier"} ditambahkan`,

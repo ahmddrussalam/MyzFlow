@@ -150,7 +150,7 @@ export function PurchaseForm({
             <Button
               size="lg"
               className="w-full"
-              disabled={pending || lines.length === 0 || unpaid < 0 || lines.some((l) => l.qty <= 0)}
+              loading={pending} disabled={pending || lines.length === 0 || unpaid < 0 || lines.some((l) => l.qty <= 0)}
               onClick={() =>
                 run(
                   () =>

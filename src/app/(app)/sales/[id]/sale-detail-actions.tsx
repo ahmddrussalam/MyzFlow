@@ -33,7 +33,7 @@ export function SaleNote({ id, note, disabled }: { id: string; note: string; dis
     <div className="space-y-2">
       <Textarea value={value} onChange={(e) => setValue(e.target.value)} rows={3} disabled={disabled} placeholder="Tidak ada catatan" aria-label="Catatan transaksi" />
       {value !== note && (
-        <Button size="sm" disabled={pending} onClick={() => run(() => updateSaleNoteAction(id, { note: value || null }), { success: "Catatan disimpan" })}>
+        <Button size="sm" loading={pending} disabled={pending} onClick={() => run(() => updateSaleNoteAction(id, { note: value || null }), { success: "Catatan disimpan" })}>
           Simpan catatan
         </Button>
       )}

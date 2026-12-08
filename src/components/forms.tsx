@@ -8,6 +8,7 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/form-controls";
 import type { ActionResult } from "@/server/errors";
+import { startNavProgress } from "@/components/nav-progress";
 import { formatNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -155,7 +156,7 @@ export function ConfirmAction({
           </Button>
           <Button
             variant={tone === "danger" ? "danger" : "primary"}
-            disabled={pending || (requireReason && reason.trim().length < 3)}
+            loading={pending} disabled={pending || (requireReason && reason.trim().length < 3)}
             onClick={() =>
               run(() => action(reason), {
                 success,
@@ -188,7 +189,9 @@ export function FilterBar({ children, searchPlaceholder, className }: { children
     const data = new FormData(form);
     const q = new URLSearchParams();
     for (const [k, v] of data.entries()) if (typeof v === "string" && v.trim()) q.set(k, v.trim());
-    router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
+    const next = `${pathname}${q.size ? `?${q}` : ""}`;
+    if (next !== `${pathname}${sp.size ? `?${sp}` : ""}`) startNavProgress();
+    router.replace(next, { scroll: false });
   }
 
   return (

@@ -67,7 +67,7 @@ export function StatCard({
     success: "bg-success-soft text-success",
   }[tone];
   const body = (
-    <Card className={cn("h-full p-4", href && "transition-colors hover:border-primary/40")}>
+    <Card className={cn("h-full p-4", href && "transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop")}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] text-muted-foreground">{label}</p>
         {Icon && (

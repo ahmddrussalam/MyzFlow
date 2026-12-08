@@ -248,7 +248,7 @@ export function SaleForm({
             <Button
               size="lg"
               className="w-full"
-              disabled={pending || lines.length === 0 || totals.total < 0 || stockIssues.size > 0 || lines.some((l) => l.qty <= 0)}
+              loading={pending} disabled={pending || lines.length === 0 || totals.total < 0 || stockIssues.size > 0 || lines.some((l) => l.qty <= 0)}
               onClick={submit}
             >
               {pending ? "Menyimpan…" : correctingId ? "Simpan koreksi" : `Simpan penjualan · ${formatRupiah(totals.total)}`}

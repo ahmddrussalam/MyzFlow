@@ -224,7 +224,7 @@ export function ProductForm({
           </CardBody>
         </Card>
         <div className="flex gap-2 lg:flex-col">
-          <Button type="submit" size="lg" className="flex-1 lg:flex-none" disabled={pending}>
+          <Button type="submit" size="lg" className="flex-1 lg:flex-none" loading={pending} disabled={pending}>
             {pending ? "Menyimpan…" : productId ? "Simpan perubahan" : "Simpan barang"}
           </Button>
           <Button variant="secondary" size="lg" className="flex-1 lg:flex-none" onClick={() => router.back()} disabled={pending}>

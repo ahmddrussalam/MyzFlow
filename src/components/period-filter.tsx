@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form-controls";
+import { startNavProgress } from "@/components/nav-progress";
 
 const presets = [
   { value: "today", label: "Hari ini" },
@@ -24,6 +25,7 @@ export function PeriodFilter({ defaultPreset, fromDate, toDate }: { defaultPrese
 
   function go(params: Record<string, string>) {
     const q = new URLSearchParams(params);
+    startNavProgress();
     router.replace(`${pathname}?${q}`, { scroll: false });
   }
 

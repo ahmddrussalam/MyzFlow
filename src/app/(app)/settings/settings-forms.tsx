@@ -38,7 +38,7 @@ export function StoreProfileForm({ initial }: { initial: { name: string; address
         <Textarea id="s-addr" rows={2} value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending} disabled={pending}>
           Simpan profil toko
         </Button>
       </div>
@@ -87,7 +87,7 @@ export function PreferencesForm({
         <Input id="p-footer" value={v.receiptFooter} onChange={(e) => setV({ ...v, receiptFooter: e.target.value })} placeholder="Terima kasih atas kunjungan Anda" />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending} disabled={pending}>
           Simpan preferensi
         </Button>
       </div>
@@ -183,7 +183,7 @@ function CashCategoryDialog({ direction, category }: { direction: "in" | "out"; 
               Batal
             </Button>
             <Button
-              disabled={pending || !name.trim()}
+              loading={pending} disabled={pending || !name.trim()}
               onClick={() => {
                 const input = { direction, name, countsAsRevenue: direction === "in" && flag, isOperating: direction === "out" && flag };
                 run<unknown>(() => (category ? updateCashCategoryAction(category.id, input) : createCashCategoryAction(input)), {
@@ -222,7 +222,7 @@ export function AccountForm({ initial }: { initial: { name: string; email: strin
         <Input id="a-email" type="email" autoComplete="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending} disabled={pending}>
           Simpan profil
         </Button>
       </div>
@@ -252,7 +252,7 @@ export function PasswordForm() {
         <Input id="pw-confirm" type="password" autoComplete="new-password" value={v.confirmPassword} onChange={(e) => setV({ ...v, confirmPassword: e.target.value })} />
       </Field>
       <div className="sm:col-span-3">
-        <Button type="submit" disabled={pending || !v.currentPassword || !v.newPassword}>
+        <Button type="submit" loading={pending} disabled={pending || !v.currentPassword || !v.newPassword}>
           Ganti password
         </Button>
       </div>

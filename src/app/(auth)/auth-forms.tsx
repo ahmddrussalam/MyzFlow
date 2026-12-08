@@ -22,6 +22,7 @@ function Notice({ children, action }: { children: React.ReactNode; action?: Reac
 
 export function LoginForm({ demo }: { demo: boolean }) {
   const { run, pending, fieldErrors } = useAction();
+  const demoLogin = useAction();
   const [form, setForm] = useState({ email: "", password: "" });
   const [notFound, setNotFound] = useState<string | null>(null);
 
@@ -76,13 +77,20 @@ export function LoginForm({ demo }: { demo: boolean }) {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </Field>
-        <Button type="submit" className="w-full" size="lg" disabled={pending}>
+        <Button type="submit" className="w-full" size="lg" loading={pending} disabled={demoLogin.pending}>
           {pending ? "Memeriksa…" : "Masuk"}
         </Button>
       </form>
       {demo && (
-        <Button variant="secondary" className="mt-3 w-full" size="lg" disabled={pending} onClick={() => run(() => demoLoginAction())}>
-          Coba dengan akun demo
+        <Button
+          variant="secondary"
+          className="mt-3 w-full"
+          size="lg"
+          loading={demoLogin.pending}
+          disabled={pending}
+          onClick={() => demoLogin.run(() => demoLoginAction())}
+        >
+          {demoLogin.pending ? "Membuka toko demo…" : "Coba dengan akun demo"}
         </Button>
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
@@ -145,7 +153,7 @@ export function RegisterForm({ initialEmail = "" }: { initialEmail?: string }) {
             onChange={set("password")}
           />
         </Field>
-        <Button type="submit" className="w-full" size="lg" disabled={pending}>
+        <Button type="submit" className="w-full" size="lg" loading={pending} disabled={pending}>
           {pending ? "Membuat akun…" : "Daftar & mulai"}
         </Button>
       </form>

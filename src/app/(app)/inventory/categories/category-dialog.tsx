@@ -57,7 +57,7 @@ export function CategoryDialog({
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || !name.trim()}>
+            <Button type="submit" loading={pending} disabled={pending || !name.trim()}>
               {pending ? "Menyimpan…" : "Simpan"}
             </Button>
           </DialogFooter>

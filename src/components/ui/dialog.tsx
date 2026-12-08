@@ -22,10 +22,10 @@ export function DialogContent({
 }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] data-[state=open]:animate-in" />
+      <D.Overlay className="overlay-motion fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
       <D.Content
         className={cn(
-          "fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden border border-border bg-popover shadow-pop",
+          "dialog-motion fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden border border-border bg-popover shadow-pop",
           // Bottom sheet on phones, centered dialog from sm up.
           "inset-x-0 bottom-0 rounded-t-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl",
           className,

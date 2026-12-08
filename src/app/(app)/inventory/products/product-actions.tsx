@@ -143,7 +143,7 @@ function StockAdjustDialog({ product }: Props) {
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || after < 0 || reason.trim().length < 3 || (mode !== "set" && qty <= 0)}>
+            <Button type="submit" loading={pending} disabled={pending || after < 0 || reason.trim().length < 3 || (mode !== "set" && qty <= 0)}>
               {pending ? "Menyimpan…" : "Simpan"}
             </Button>
           </DialogFooter>

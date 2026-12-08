@@ -72,7 +72,7 @@ export function NewDebtDialog({ kind, contacts }: { kind: Kind; contacts: Array<
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || !v.contactId || v.amount <= 0}>
+            <Button type="submit" loading={pending} disabled={pending || !v.contactId || v.amount <= 0}>
               Simpan
             </Button>
           </DialogFooter>
@@ -145,7 +145,7 @@ export function PayDebtDialog({ kind, id, remaining, nowLocal }: { kind: Kind; i
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || v.amount <= 0 || v.amount > remaining}>
+            <Button type="submit" loading={pending} disabled={pending || v.amount <= 0 || v.amount > remaining}>
               {pending ? "Menyimpan…" : "Simpan pembayaran"}
             </Button>
           </DialogFooter>
@@ -179,7 +179,7 @@ export function EditDebtDialog({ kind, id, dueDate, note }: { kind: Kind; id: st
               Batal
             </Button>
             <Button
-              disabled={pending}
+              loading={pending} disabled={pending}
               onClick={() =>
                 run(() => updateDebtAction(kind, id, { dueDate: v.dueDate || null, note: v.note || null }), {
                   success: "Disimpan",
@@ -282,7 +282,7 @@ export function ContactDialog({
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={pending || !v.name.trim()}>
+            <Button type="submit" loading={pending} disabled={pending || !v.name.trim()}>
               Simpan
             </Button>
           </DialogFooter>

@@ -13,7 +13,7 @@ export function DropdownContent({ children, className, align = "end" }: { childr
       <M.Content
         align={align}
         sideOffset={6}
-        className={cn("z-50 min-w-44 rounded-lg border border-border bg-popover p-1 shadow-pop", className)}
+        className={cn("pop-motion z-50 min-w-44 rounded-lg border border-border bg-popover p-1 shadow-pop", className)}
       >
         {children}
       </M.Content>

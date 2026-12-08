@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { logoutAction } from "@/server/actions/auth";
 import { cn } from "@/lib/utils";
+import { LinkPendingDot } from "@/components/nav-progress";
 import { isActive, mobileTabs, navGroups, type NavBadgeKey } from "./nav";
 
 export const SIDEBAR_COOKIE = "myzflow_sidebar";
@@ -71,8 +72,8 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
       {/* Mobile drawer */}
       <D.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
         <D.Portal>
-          <D.Overlay className="fixed inset-0 z-40 bg-black/40 lg:hidden" />
-          <D.Content className="fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[300px] flex-col bg-sidebar shadow-pop lg:hidden">
+          <D.Overlay className="overlay-motion fixed inset-0 z-40 bg-black/40 lg:hidden" />
+          <D.Content className="drawer-motion fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[300px] flex-col bg-sidebar shadow-pop lg:hidden">
             <D.Title className="sr-only">Menu navigasi</D.Title>
             <D.Description className="sr-only">Semua halaman MyzFlow</D.Description>
             <div className="flex h-16 items-center justify-between px-5">
@@ -114,7 +115,7 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-3 pt-4 pb-28 sm:px-5 lg:px-8 lg:pt-6 lg:pb-12 print:max-w-none print:p-0">
-          {children}
+          <PageFade>{children}</PageFade>
         </main>
       </div>
 
@@ -135,6 +136,16 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
           Menu
         </button>
       </nav>
+    </div>
+  );
+}
+
+/** Re-mounts per path so each page eases in instead of popping. */
+function PageFade({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <div key={pathname} className="animate-[page-in_220ms_ease-out_both]">
+      {children}
     </div>
   );
 }
@@ -185,14 +196,17 @@ function NavList({
                     )}
                     <Icon className="size-[18px] shrink-0" />
                     {!collapsed && <span className="truncate">{item.label}</span>}
-                    {count > 0 &&
-                      (collapsed ? (
-                        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-danger" aria-label={`${count}`} />
-                      ) : (
-                        <span className="ml-auto rounded-full bg-danger-soft px-1.5 text-[11px] font-semibold text-danger num">
-                          {count}
-                        </span>
-                      ))}
+                    {!collapsed && (
+                      <span className="ml-auto flex items-center gap-1.5">
+                        <LinkPendingDot />
+                        {count > 0 && (
+                          <span className="rounded-full bg-danger-soft px-1.5 text-[11px] font-semibold text-danger num">{count}</span>
+                        )}
+                      </span>
+                    )}
+                    {collapsed && count > 0 && (
+                      <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-danger" aria-label={`${count}`} />
+                    )}
                   </Link>
                 </li>
               );

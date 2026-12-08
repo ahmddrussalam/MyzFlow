@@ -6,6 +6,8 @@ MyzFlow is a responsive full-stack web app for Indonesian small shops (toko kelo
 
 It covers sales (with a cashier screen), purchasing, inventory with multi-level units, the cash book, customer credit (*piutang*), supplier debt (*utang*), financial reports, an audit log and a recoverable trash. The UI is in Bahasa Indonesia; the code and docs are in English.
 
+**🔗 Live demo: [myzflow.vercel.app](https://myzflow.vercel.app)**: click **"Coba dengan akun demo"** on the login page (shared demo store; data may be reset).
+
 > Built by **m7ynzla** as a portfolio project. The full requirements audit and every design decision are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 ---
