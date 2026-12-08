@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { timeWords } from "./narration";
 import { C, fontFamily } from "./theme";
 
 /** Moving gradient, soft light blobs and a drifting grid behind everything. */
@@ -125,18 +126,7 @@ export function Captions({ text, startAt, speech }: { text: string; startAt: num
   const { fps } = useVideoConfig();
   const t = (f - startAt) / fps;
   if (t < 0) return null;
-  const sentences = text.split(/(?<=[.?!:])\s+/);
-  const total = text.replace(/\s+/g, "").length;
-  // Each word gets time in proportion to its length; sentence ends add a small pause.
-  let acc = 0;
-  const timed = sentences.map((s) => {
-    const words = s.split(" ").map((w) => {
-      const start = (acc / total) * speech;
-      acc += w.length;
-      return { w, start, end: (acc / total) * speech };
-    });
-    return { words, start: words[0].start, end: words.at(-1)!.end };
-  });
+  const timed = timeWords(text, speech);
   const idx = Math.max(0, timed.findIndex((s, i) => t < s.end || i === timed.length - 1));
   const cur = timed[idx];
   const local = Math.max(0, (t - cur.start) * fps);

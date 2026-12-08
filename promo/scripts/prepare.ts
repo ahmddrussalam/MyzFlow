@@ -11,14 +11,14 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { plain, scenes } from "../src/narration";
+import { plain, scenes, timeWords } from "../src/narration";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PUB = path.join(ROOT, "public");
 const FPS = 30;
 const AUDIO = /\.(mp3|wav|m4a|aac|ogg|flac)$/i;
-/** Speaking speed used for estimates (characters per second, ElevenLabs Indonesian ≈ 15). */
-const CPS = 15;
+/** Speaking speed used for estimates (characters per second, ElevenLabs Indonesian ≈ 14). */
+const CPS = 14;
 
 function findFfmpeg(): string {
   if (process.env.FFMPEG) return process.env.FFMPEG;
@@ -210,5 +210,69 @@ const md = [
   "",
 ].join("\n");
 writeFileSync(path.join(ROOT, "NARASI.md"), md);
+
+// ── TRANSKRIP: the narration with [start – end] per sentence, exactly as the video shows it ──
+// Same timing function as the on-screen subtitles (timeWords), so the brackets match the video.
+const ts = (sec: number) => {
+  const m = Math.floor(sec / 60);
+  return `${String(m).padStart(2, "0")}:${(sec - m * 60).toFixed(2).padStart(5, "0")}`;
+};
+const srtTs = (sec: number) => {
+  const ms = Math.round(sec * 1000);
+  const h = Math.floor(ms / 3_600_000), m = Math.floor(ms / 60_000) % 60, s2 = Math.floor(ms / 1000) % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s2).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`;
+};
+const split = (x: string) => x.split(/(?<=[.?!:])\s+/);
+const sceneNames: Record<string, string> = {
+  hook: "Pembuka", intro: "Perkenalan", demo: "Akun demo", tour: "Tur", dashboard: "Dashboard", cashier: "Kasir",
+  saved: "Simpan & struk", stock: "Stok multi-satuan", debts: "Piutang", reports: "Laporan", extras: "Mode gelap & bahasa",
+  mobile: "Laptop & HP", cta: "Penutup",
+};
+type Line = { scene: number; key: string; start: number; end: number; say: string; sub: string };
+const lines: Line[] = [];
+timeline.forEach((x, i) => {
+  const sc = scenes[i];
+  const shown = sc.sub ?? plain(sc.say);
+  const spoken = split(plain(sc.say));
+  const at = (x.from + x.voiceAt) / FPS;
+  const timed = timeWords(shown, x.speech);
+  timed.forEach((st, j) =>
+    lines.push({ scene: i + 1, key: sc.key, start: at + st.start, end: at + st.end, say: spoken.length === timed.length ? spoken[j] : st.text, sub: st.text }),
+  );
+});
+const bracket = (l: Line) => `[${ts(l.start)} – ${ts(l.end)}]`;
+const txt = lines.map((l) => `${bracket(l)} ${l.say}`).join("\n") + "\n";
+writeFileSync(path.join(ROOT, "TRANSKRIP.txt"), txt);
+writeFileSync(path.join(ROOT, "TRANSKRIP.srt"), lines.map((l, i) => `${i + 1}\n${srtTs(l.start)} --> ${srtTs(l.end)}\n${l.sub}\n`).join("\n"));
+const tmd = [
+  "# Transkrip suara video promo MyzFlow",
+  "",
+  "> Dibuat otomatis oleh `npm run prepare-timeline`. Waktu di dalam `[ ]` dihitung dengan rumus yang sama dengan subtitle di video, jadi persis sama dengan `out/myzflow-promo.mp4`.",
+  "",
+  "`[mulai – selesai]` = kapan kalimat itu tampil sebagai subtitle di video (menit:detik). Teksnya ditulis sesuai bunyi supaya dibaca benar oleh AI (*kiuris* = QRIS, *pe-de-ef* = PDF, *hape* = HP).",
+  "",
+  "## Cara pakai di ElevenLabs + CapCut",
+  "",
+  "1. **ElevenLabs:** buat audio **satu per kalimat** (paling presisi) atau satu per adegan. Tempel teksnya saja, tanpa `[waktu]`.",
+  "2. **CapCut:** masukkan video `out/myzflow-promo.mp4`. Impor `TRANSKRIP.srt` (Teks → Impor/Caption lokal) sebagai panduan; matikan atau hapus lagi setelah selesai, karena subtitle sudah ada di video.",
+  "3. Taruh tiap audio dengan **awal klip tepat di waktu `mulai`**.",
+  "4. Kalau audionya lebih panjang/pendek dari jatahnya (lihat **durasi**), ubah **Kecepatan** klip audio di CapCut sampai panjangnya sama dengan durasi itu. Selisih kecil (±5%) tidak terasa.",
+  "",
+  ...scenes.flatMap((sc, i) => {
+    const x = timeline[i];
+    const own = lines.filter((l) => l.scene === i + 1);
+    return [
+      `### ${i + 1}. ${sceneNames[sc.key] ?? sc.key}  ·  adegan ${ts(x.from / FPS)} – ${ts((x.from + x.dur) / FPS)}`,
+      "",
+      ...own.map((l) => `${bracket(l)} ${l.say}  \n_durasi ${(l.end - l.start).toFixed(2)} dtk · subtitle: ${l.sub}_`),
+      "",
+    ];
+  }),
+  `Total video: ${ts(from / FPS)} (${(from / FPS).toFixed(2)} detik, ${FPS} fps).`,
+  "",
+  "Versi tanpa keterangan (siap salin): `TRANSKRIP.txt`. Subtitle untuk panduan di CapCut: `TRANSKRIP.srt`.",
+  "",
+].join("\n");
+writeFileSync(path.join(ROOT, "TRANSKRIP.md"), tmd);
 
 console.log(`✓ timeline: ${(from / FPS).toFixed(1)} s, ${scenes.length} adegan, suara: ${mode}${music ? `, musik: ${music}` : ""}`);

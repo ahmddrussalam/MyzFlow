@@ -190,3 +190,25 @@ export const scenes: SceneDef[] = [
 
 /** Text without [audio tags], for subtitles and timing. */
 export const plain = (text: string) => text.replace(/\[[^\]]*\]\s*/g, "").replace(/\s+/g, " ").trim();
+
+export type TimedWord = { w: string; start: number; end: number };
+export type TimedSentence = { text: string; words: TimedWord[]; start: number; end: number };
+
+/**
+ * When each sentence and word is on screen, in seconds from the start of the scene's voice.
+ * Words get time in proportion to their length. Used by the subtitles and by the transcript
+ * (TRANSKRIP.md), so the timestamps in the transcript are exactly what the video shows.
+ */
+export function timeWords(text: string, speech: number): TimedSentence[] {
+  const sentences = text.split(/(?<=[.?!:])\s+/);
+  const total = text.replace(/\s+/g, "").length;
+  let acc = 0;
+  return sentences.map((sentence) => {
+    const words = sentence.split(" ").map((w) => {
+      const start = (acc / total) * speech;
+      acc += w.length;
+      return { w, start, end: (acc / total) * speech };
+    });
+    return { text: sentence, words, start: words[0].start, end: words.at(-1)!.end };
+  });
+}

@@ -84,21 +84,21 @@ Mau cek dulu sebelum render? `npm run studio` membuka pratinjau di browser.
 
 | # | Adegan | Mulai | Durasi | Yang dibaca | Subtitle |
 |---|---|---|---|---|---|
-| 1 | hook | 0:00.0 | 9.9 s | [curious] Jualan rame... tapi catatan masih berantakan? [sighs] Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas. | Jualan rame... tapi catatan masih berantakan? Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas. |
-| 2 | intro | 0:09.9 | 6.7 s | [excited] Kenalin, MyzFlow! Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi. | Kenalin, MyzFlow! Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi. |
-| 3 | demo | 0:16.7 | 6.0 s | [happily] Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar. | Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar. |
-| 4 | tour | 0:22.7 | 6.2 s | [warm, friendly tone] Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja. | Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja. |
-| 5 | dashboard | 0:28.9 | 7.3 s | [confident] Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat. | Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat. |
-| 6 | cashier | 0:36.2 | 8.4 s | [excited] Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, kiuris, atau campuran. Kembaliannya dihitung otomatis. | Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, QRIS, atau campuran. Kembaliannya dihitung otomatis. |
-| 7 | saved | 0:44.7 | 7.6 s | Begitu disimpan, stok dan kas langsung ter-apdet. Struknya siap dicetak, atau disimpan jadi pe-de-ef. | Begitu disimpan, stok dan kas langsung ter-update. Struknya siap dicetak, atau disimpan jadi PDF. |
-| 8 | stock | 0:52.3 | 8.1 s | Satu barang bisa dijual per butir, per kilo, atau per tray. Stoknya tetap akurat, lengkap dengan riwayatnya. | Satu barang bisa dijual per butir, per kilo, atau per tray. Stoknya tetap akurat, lengkap dengan riwayatnya. |
-| 9 | debts | 1:00.4 | 7.6 s | [reassuring] Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat. | Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat. |
-| 10 | reports | 1:08.0 | 7.6 s | [confident] Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel. | Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel. |
-| 11 | extras | 1:15.6 | 7.1 s | [happily] Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar. | Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar. |
-| 12 | mobile | 1:22.7 | 4.9 s | Jalan di laptop maupun hape, tanpa perlu instal apa pun. | Jalan di laptop maupun HP, tanpa perlu instal apa pun. |
-| 13 | cta | 1:27.6 | 7.2 s | [excited] MyzFlow... Toko rapi, untung jelas! Coba gratis sekarang di myzflow titik vercel titik app. | MyzFlow. Toko rapi, untung jelas. Coba gratis sekarang di myzflow.vercel.app |
+| 1 | hook | 0:00.0 | 10.5 s | [curious] Jualan rame... tapi catatan masih berantakan? [sighs] Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas. | Jualan rame... tapi catatan masih berantakan? Stok sering selisih, bon pelanggan lupa dicatat, dan untungnya nggak pernah jelas. |
+| 2 | intro | 0:10.5 | 7.1 s | [excited] Kenalin, MyzFlow! Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi. | Kenalin, MyzFlow! Kasir, stok, dan keuangan toko kamu, semuanya dalam satu aplikasi. |
+| 3 | demo | 0:17.7 | 6.4 s | [happily] Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar. | Mau coba? Cukup satu klik pakai akun demo, langsung masuk tanpa perlu daftar. |
+| 4 | tour | 0:24.1 | 6.6 s | [warm, friendly tone] Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja. | Pertama kali masuk, tur singkat langsung memandu kamu. Bisa dilewati kapan saja. |
+| 5 | dashboard | 0:30.7 | 7.8 s | [confident] Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat. | Di dashboard, saldo kas, penjualan, piutang, dan stok yang menipis kelihatan dalam sekali lihat. |
+| 6 | cashier | 0:38.4 | 9.0 s | [excited] Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, kiuris, atau campuran. Kembaliannya dihitung otomatis. | Di kasir, cari barang, pilih satuannya, lalu bayar. Tunai, QRIS, atau campuran. Kembaliannya dihitung otomatis. |
+| 7 | saved | 0:47.4 | 8.1 s | Begitu disimpan, stok dan kas langsung ter-apdet. Struknya siap dicetak, atau disimpan jadi pe-de-ef. | Begitu disimpan, stok dan kas langsung ter-update. Struknya siap dicetak, atau disimpan jadi PDF. |
+| 8 | stock | 0:55.5 | 8.6 s | Satu barang bisa dijual per butir, per kilo, atau per tray. Stoknya tetap akurat, lengkap dengan riwayatnya. | Satu barang bisa dijual per butir, per kilo, atau per tray. Stoknya tetap akurat, lengkap dengan riwayatnya. |
+| 9 | debts | 1:04.1 | 8.0 s | [reassuring] Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat. | Penjualan bon otomatis jadi piutang. Catat cicilan atau pelunasan, dan nggak ada lagi yang terlewat. |
+| 10 | reports | 1:12.1 | 8.1 s | [confident] Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel. | Laporan harian sampai tahunan: omzet, laba kotor, laba bersih, dan arus kas. Tinggal ekspor ke Excel. |
+| 11 | extras | 1:20.2 | 7.5 s | [happily] Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar. | Ada mode gelap, dua bahasa, Indonesia dan Inggris, serta pilihan mata uang Rupiah atau Dolar. |
+| 12 | mobile | 1:27.8 | 5.1 s | Jalan di laptop maupun hape, tanpa perlu instal apa pun. | Jalan di laptop maupun HP, tanpa perlu instal apa pun. |
+| 13 | cta | 1:32.9 | 7.6 s | [excited] MyzFlow... Toko rapi, untung jelas! Coba gratis sekarang di myzflow titik vercel titik app. | MyzFlow. Toko rapi, untung jelas. Coba gratis sekarang di myzflow.vercel.app |
 
-Total: 94.8 detik.
+Total: 100.5 detik.
 
 ## Cadangan: satu file per adegan
 

@@ -20,6 +20,8 @@ npm install
 
 Without voice files the timeline is estimated, which is good for a preview.
 
+**Doing the voice-over by hand (ElevenLabs + CapCut):** [TRANSKRIP.md](TRANSKRIP.md) lists every sentence with its exact `[start – end]` time in the rendered video. The times come from the same function that draws the subtitles. Use `TRANSKRIP.txt` to copy the text and `TRANSKRIP.srt` as a placement guide in CapCut.
+
 **Changing the words:** edit `src/narration.ts`, then run `npm run prepare-timeline`. That rewrites `NARASI.md` and the timeline.
 
 **New screen footage**, e.g. after the app's UI changes: with the app running (`npm run dev` in the repo root), run `npm run footage`. It records clean clips of every app scene into `public/footage/main.mp4`.
