@@ -446,7 +446,25 @@ async function main() {
   if (!existsSync(mp4)) throw new Error("encode failed");
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+/** Checks the things that are easy to forget, with a plain-language fix for each. */
+async function preflight() {
+  try {
+    await fetch(BASE + "/login");
+  } catch {
+    throw new Error(`Aplikasi belum jalan di ${BASE}. Jalankan dulu "npm run dev" di terminal lain, lalu ulangi.`);
+  }
+  try {
+    execFileSync(FFMPEG, ["-version"], { stdio: "ignore" });
+  } catch {
+    throw new Error(`ffmpeg tidak ditemukan. Pasang dengan "winget install Gyan.FFmpeg", buka terminal baru, lalu ulangi (atau isi env FFMPEG dengan path ffmpeg.exe).`);
+  }
+}
+
+preflight()
+  .then(main)
+  .catch((e: Error) => {
+    if (/ffmpeg binary|npx playwright install ffmpeg/.test(e.message)) {
+      console.error('\nPerekam video Playwright belum terpasang. Jalankan sekali:\n\n  npx playwright install ffmpeg\n\nlalu ulangi perintah ini.\n');
+    } else console.error("\n" + (e.message ?? e) + "\n");
+    process.exit(1);
+  });
