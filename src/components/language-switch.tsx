@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 /** ID | EN segmented switch. `compact` shows just the codes (sidebar, top bar). */
 export function LanguageSwitch({ className, compact }: { className?: string; compact?: boolean }) {
   const current = useLocale();
+  const { t } = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
   const choose = (l: Locale) => {
@@ -23,7 +24,7 @@ export function LanguageSwitch({ className, compact }: { className?: string; com
   return (
     <div
       role="radiogroup"
-      aria-label="Bahasa / Language"
+      aria-label={t("Bahasa")}
       className={cn("inline-flex items-center gap-0.5 rounded-md border border-border bg-card p-0.5", pending && "opacity-60", className)}
     >
       {!compact && <Languages className="mx-1.5 size-4 text-muted-foreground" aria-hidden />}
@@ -59,7 +60,7 @@ export function LanguageChoice() {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div role="radiogroup" aria-label="Bahasa / Language" className={cn("grid gap-3 sm:grid-cols-2", pending && "opacity-60")}>
+    <div role="radiogroup" aria-label={t("Bahasa")} className={cn("grid gap-3 sm:grid-cols-2", pending && "opacity-60")}>
       {languageCards.map((l) => {
         const on = current === l.id;
         return (

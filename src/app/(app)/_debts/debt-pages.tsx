@@ -155,7 +155,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
                   key={d.id}
                   href={`${c.base}/${d.id}`}
                   title={d.contactName}
-                  meta={d.dueDate ? `Jatuh tempo ${formatLocalDate(d.dueDate, auth.locale)}` : formatDateTime(d.occurredAt, offset, auth.locale)}
+                  meta={d.dueDate ? t("Jatuh tempo {date}", { date: formatLocalDate(d.dueDate, auth.locale) }) : formatDateTime(d.occurredAt, offset, auth.locale)}
                   right={<Money value={d.remaining} />}
                   rightMeta={<DebtBadge status={d.status} overdue={d.overdue} />}
                 />

@@ -11,7 +11,7 @@ export function TrashActions({ type, id, label }: { type: string; id: string; la
   const { run, pending } = useAction();
   return (
     <div className="flex gap-2 md:justify-end">
-      <Button size="sm" variant="secondary" loading={pending} disabled={pending} onClick={() => run(() => restoreTrashAction({ type, id }), { success: `${label} dipulihkan` })}>
+      <Button size="sm" variant="secondary" loading={pending} disabled={pending} onClick={() => run(() => restoreTrashAction({ type, id }), { success: t("{name} dipulihkan", { name: t(label) }) })}>
         <RotateCcw /> {" "}{t("Pulihkan")}</Button>
       <ConfirmAction
         trigger={

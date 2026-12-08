@@ -196,7 +196,7 @@ export function VoidPaymentButton({ kind, paymentId }: { kind: Kind; paymentId: 
   return (
     <ConfirmAction
       trigger={<Ban />}
-      triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": "Batalkan pembayaran" }}
+      triggerProps={{ variant: "ghost", size: "icon-sm", "aria-label": t("Batalkan pembayaran") }}
       title={t("Batalkan pembayaran ini?")}
       description={t("Uang yang tercatat untuk pembayaran ini ikut dibatalkan dan sisa tagihan bertambah lagi.")}
       confirmLabel={t("Batalkan pembayaran")}

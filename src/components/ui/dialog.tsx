@@ -4,6 +4,7 @@ import { Dialog as D } from "radix-ui";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
@@ -20,6 +21,7 @@ export function DialogContent({
   children: ReactNode;
   className?: string;
 }) {
+  const { t } = useT();
   return (
     <D.Portal>
       <D.Overlay className="overlay-motion fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
@@ -37,10 +39,10 @@ export function DialogContent({
             {description ? (
               <D.Description className="mt-1 text-[13px] text-muted-foreground">{description}</D.Description>
             ) : (
-              <D.Description className="sr-only">{typeof title === "string" ? title : "Dialog"}</D.Description>
+              <D.Description className="sr-only">{typeof title === "string" ? title : t("Dialog")}</D.Description>
             )}
           </div>
-          <D.Close className="-mt-1 -mr-2 rounded-md p-2 text-muted-foreground hover:bg-muted" aria-label="Tutup">
+          <D.Close className="-mt-1 -mr-2 rounded-md p-2 text-muted-foreground hover:bg-muted" aria-label={t("Tutup")}>
             <X className="size-4" />
           </D.Close>
         </div>

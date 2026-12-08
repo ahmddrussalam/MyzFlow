@@ -175,7 +175,7 @@ function CashCategoryDialog({ direction, category }: { direction: "in" | "out"; 
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {category ? (
-          <Button variant="ghost" size="icon-sm" aria-label={t("Edit {name}", { name: category.name })}>
+          <Button variant="ghost" size="icon-sm" aria-label={t("Edit {name}", { name: t(category.name) })}>
             <Pencil />
           </Button>
         ) : (

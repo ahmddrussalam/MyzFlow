@@ -26,7 +26,11 @@ export interface ProductFormValues {
   units: Array<{ name: string; factor: number; sellPrice: number }>;
 }
 
-const unitSuggestions = ["pcs", "bungkus", "batang", "sachet", "botol", "kaleng", "kg", "ons", "gram", "liter", "dus", "pak", "slop", "karung", "lusin"];
+/** Common unit names offered while typing, in the UI language (the user can type anything). */
+const unitSuggestions = {
+  id: ["pcs", "bungkus", "batang", "sachet", "botol", "kaleng", "kg", "ons", "gram", "liter", "dus", "pak", "slop", "karung", "lusin"],
+  en: ["pcs", "pack", "bar", "sachet", "bottle", "can", "kg", "oz", "lb", "g", "liter", "box", "carton", "bag", "dozen"],
+};
 
 export function ProductForm({
   categories,
@@ -39,7 +43,7 @@ export function ProductForm({
   productId?: string;
   defaultMinStock: number;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const currency = useCurrency();
   const router = useRouter();
   const { run, pending, fieldErrors } = useAction();
@@ -138,7 +142,7 @@ export function ProductForm({
               <MoneyInput id="sellPrice" value={v.sellPrice} onChange={(n) => set("sellPrice", n)} />
             </Field>
             <datalist id="unit-suggestions">
-              {unitSuggestions.map((u) => (
+              {unitSuggestions[locale].map((u) => (
                 <option key={u} value={u} />
               ))}
             </datalist>

@@ -55,7 +55,7 @@ for (const file of globSync("src/server/**/*.ts")) {
 }
 
 // English enum values and identifiers that the label tables use as keys, plus unit names (store data).
-const ignore = new Set(["MyzFlow", "IDR", "USD", "add", "all", "cash", "completed", "created", "customer", "decreased", "id", "in", "increased", "name", "number", "open", "opening", "out", "paid", "receivable", "restored", "sale", "table", "tabs", "update", "updated", "void", "voided", "dus"]);
+const ignore = new Set(["MyzFlow", "IDR", "USD", "add", "all", "cash", "completed", "created", "customer", "decreased", "id", "in", "increased", "name", "number", "open", "opening", "out", "paid", "receivable", "restored", "sale", "table", "tabs", "update", "updated", "void", "voided", "Dialog"]);
 const CODE_TOKEN = /(?:^|\s)(?:px|py|p|rounded|border|text|bg|shadow|absolute|rgb|dialog)[-(]/;
 const looksLikeCode = (k: string) =>
   /^[a-z]*[_.:/][a-z_.:/-]*$/.test(k) || /^[a-z]+-[a-z-]+$/.test(k) || k.startsWith("/") || k.includes("${") || CODE_TOKEN.test(k) || k === "set null" || k === "dd/MM/yyyy";

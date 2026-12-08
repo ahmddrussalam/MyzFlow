@@ -171,7 +171,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                 )}
               </dl>
               <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
-                <Row label={<T>{"Pelanggan"}</T>} value={sale.customerName ?? "Umum"} />
+                <Row label={<T>{"Pelanggan"}</T>} value={sale.customerName ?? t("Umum")} />
                 <Row label={<T>{"HPP (modal barang)"}</T>} value={<Money value={hpp} />} />
                 <Row label={<T>{"Laba kotor"}</T>} value={<Money value={sale.total - hpp} />} />
               </dl>
