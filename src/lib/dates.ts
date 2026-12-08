@@ -181,3 +181,8 @@ export const timezoneOptions = [
   { value: 480, label: "WITA (UTC+8)" },
   { value: 540, label: "WIT (UTC+9)" },
 ];
+
+/** Upper bound for datetime-local inputs: "now" (plus a minute of slack) in store time. */
+export function maxLocalDateTimeInput(offsetMin = DEFAULT_OFFSET_MIN): string {
+  return toLocalDateTimeInput(new Date(Date.now() + 60_000), offsetMin);
+}

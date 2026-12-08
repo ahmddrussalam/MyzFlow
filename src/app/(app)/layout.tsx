@@ -1,0 +1,30 @@
+import { cookies } from "next/headers";
+import { AppShell, SIDEBAR_COOKIE } from "@/components/app-shell/app-shell";
+import { requireAuth } from "@/server/auth/session";
+import { debtSummary } from "@/server/services/debts";
+import { getInventorySummary } from "@/server/services/reports";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const auth = await requireAuth();
+  const [inventory, receivable, payable, jar] = await Promise.all([
+    getInventorySummary(auth.ctx),
+    debtSummary(auth.ctx, "receivable"),
+    debtSummary(auth.ctx, "payable"),
+    cookies(),
+  ]);
+  return (
+    <AppShell
+      user={{ name: auth.user.name, email: auth.user.email }}
+      storeName={auth.store.name}
+      initialCollapsed={jar.get(SIDEBAR_COOKIE)?.value === "1"}
+      badges={{
+        lowStock: inventory.low,
+        outOfStock: inventory.out,
+        receivableOverdue: receivable.overdue,
+        payableOverdue: payable.overdue,
+      }}
+    >
+      {children}
+    </AppShell>
+  );
+}

@@ -19,6 +19,10 @@ const migrationsFolder = path.join(process.cwd(), "drizzle");
 export async function createPgliteDb(dataDir?: string, { migrate = true } = {}): Promise<DbHandle> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
+  if (dataDir) {
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(dataDir, { recursive: true });
+  }
   const client = dataDir ? new PGlite(dataDir) : new PGlite();
   const db = drizzle(client, { schema });
   if (migrate) {

@@ -1,0 +1,237 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { MoneyInput, NumberInput, useAction } from "@/components/forms";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
+import { formatRupiah } from "@/lib/money";
+import { createProductAction, updateProductAction } from "@/server/actions/inventory";
+
+export interface ProductFormValues {
+  categoryId: string;
+  name: string;
+  sku: string;
+  baseUnit: string;
+  buyPrice: number;
+  sellPrice: number;
+  minStock: number;
+  openingStock: number;
+  description: string;
+  units: Array<{ name: string; factor: number; sellPrice: number }>;
+}
+
+const unitSuggestions = ["pcs", "bungkus", "batang", "sachet", "botol", "kaleng", "kg", "ons", "gram", "liter", "dus", "pak", "slop", "karung", "lusin"];
+
+export function ProductForm({
+  categories,
+  initial,
+  productId,
+  defaultMinStock,
+}: {
+  categories: Array<{ id: string; name: string }>;
+  initial?: ProductFormValues;
+  productId?: string;
+  defaultMinStock: number;
+}) {
+  const router = useRouter();
+  const { run, pending, fieldErrors } = useAction();
+  const [v, setV] = useState<ProductFormValues>(
+    initial ?? {
+      categoryId: categories[0]?.id ?? "",
+      name: "",
+      sku: "",
+      baseUnit: "pcs",
+      buyPrice: 0,
+      sellPrice: 0,
+      minStock: defaultMinStock,
+      openingStock: 0,
+      description: "",
+      units: [],
+    },
+  );
+  const set = <K extends keyof ProductFormValues>(k: K, value: ProductFormValues[K]) => setV((s) => ({ ...s, [k]: value }));
+  const margin = v.sellPrice - v.buyPrice;
+  const err = (k: string) => fieldErrors[k];
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const payload = { ...v, sku: v.sku || null, description: v.description || null };
+    if (productId) {
+      run(() => updateProductAction(productId, payload), {
+        success: "Barang diperbarui",
+        onSuccess: () => router.push(`/inventory/products/${productId}`),
+      });
+    } else {
+      run(() => createProductAction(payload), {
+        success: "Barang ditambahkan",
+        onSuccess: (d) => router.push(`/inventory/products/${d.id}`),
+      });
+    }
+  }
+
+  if (categories.length === 0) {
+    return (
+      <Card>
+        <CardBody>
+          <p className="text-sm">Belum ada kategori. Barang harus berada di dalam kategori.</p>
+          <Button asChild className="mt-3">
+            <Link href="/inventory/categories">Buat kategori dulu</Link>
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="space-y-4">
+        <Card>
+          <CardHeader title="Informasi barang" />
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Nama barang" htmlFor="name" error={err("name")} required className="sm:col-span-2">
+              <Input id="name" value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="Rokok A 16" autoFocus={!productId} />
+            </Field>
+            <Field label="Kategori" htmlFor="categoryId" error={err("categoryId")} required>
+              <Select id="categoryId" value={v.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Kode barang / SKU" htmlFor="sku" error={err("sku")} hint="Opsional, mis. kode barcode">
+              <Input id="sku" value={v.sku} onChange={(e) => set("sku", e.target.value)} />
+            </Field>
+            <Field label="Deskripsi" htmlFor="description" error={err("description")} className="sm:col-span-2">
+              <Textarea id="description" value={v.description} onChange={(e) => set("description", e.target.value)} rows={2} />
+            </Field>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Satuan & harga"
+            description="Stok dihitung dalam satuan dasar (satuan terkecil yang Anda jual)."
+          />
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Field label="Satuan dasar" htmlFor="baseUnit" error={err("baseUnit")} required>
+              <Input id="baseUnit" list="unit-suggestions" value={v.baseUnit} onChange={(e) => set("baseUnit", e.target.value)} />
+            </Field>
+            <Field label={`Harga beli / ${v.baseUnit || "satuan"}`} htmlFor="buyPrice" error={err("buyPrice")}>
+              <MoneyInput id="buyPrice" value={v.buyPrice} onChange={(n) => set("buyPrice", n)} />
+            </Field>
+            <Field
+              label={`Harga jual / ${v.baseUnit || "satuan"}`}
+              htmlFor="sellPrice"
+              error={err("sellPrice")}
+              hint={v.sellPrice > 0 ? `Margin ${formatRupiah(margin)}${v.buyPrice ? ` (${Math.round((margin / v.buyPrice) * 100)}%)` : ""}` : undefined}
+            >
+              <MoneyInput id="sellPrice" value={v.sellPrice} onChange={(n) => set("sellPrice", n)} />
+            </Field>
+            <datalist id="unit-suggestions">
+              {unitSuggestions.map((u) => (
+                <option key={u} value={u} />
+              ))}
+            </datalist>
+
+            <div className="sm:col-span-3">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-[13px] font-medium">Satuan lebih besar (opsional)</p>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => set("units", [...v.units, { name: "", factor: 10, sellPrice: v.sellPrice * 10 }])}
+                  disabled={v.units.length >= 5}
+                >
+                  <Plus /> Tambah satuan
+                </Button>
+              </div>
+              {v.units.length === 0 ? (
+                <p className="rounded-md border border-dashed border-border px-3 py-3 text-xs text-muted-foreground">
+                  Contoh: 1 slop = 10 bungkus, 1 dus = 40 bungkus, 1 kg = 10 ons. Penjualan & pembelian bisa memakai satuan ini dan
+                  stok tetap dihitung tepat.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {v.units.map((u, i) => (
+                    <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 rounded-md border border-border p-2 sm:grid-cols-[1fr_1fr_1.3fr_auto] sm:items-end">
+                      <Field label="Nama satuan" error={err(`units.${i}.name`)}>
+                        <Input
+                          list="unit-suggestions"
+                          value={u.name}
+                          placeholder="dus"
+                          onChange={(e) => set("units", v.units.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                        />
+                      </Field>
+                      <Field label={`Isi (${v.baseUnit})`} error={err(`units.${i}.factor`)}>
+                        <NumberInput
+                          value={u.factor}
+                          onChange={(n) => set("units", v.units.map((x, j) => (j === i ? { ...x, factor: n } : x)))}
+                        />
+                      </Field>
+                      <Field label="Harga jual" error={err(`units.${i}.sellPrice`)} className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">
+                        <MoneyInput
+                          value={u.sellPrice}
+                          onChange={(n) => set("units", v.units.map((x, j) => (j === i ? { ...x, sellPrice: n } : x)))}
+                        />
+                      </Field>
+                      <Button
+                        variant="danger-ghost"
+                        size="icon"
+                        aria-label="Hapus satuan"
+                        className="self-end"
+                        onClick={() => set("units", v.units.filter((_, j) => j !== i))}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </CardBody>
+        </Card>
+      </div>
+
+      <div className="space-y-4">
+        <Card>
+          <CardHeader title="Stok" />
+          <CardBody className="space-y-4">
+            {!productId && (
+              <Field label={`Stok awal (${v.baseUnit})`} htmlFor="openingStock" error={err("openingStock")} hint="Jumlah barang yang ada sekarang">
+                <NumberInput id="openingStock" value={v.openingStock} onChange={(n) => set("openingStock", n)} />
+              </Field>
+            )}
+            <Field
+              label={`Stok minimum (${v.baseUnit})`}
+              htmlFor="minStock"
+              error={err("minStock")}
+              hint="Notifikasi muncul saat stok ≤ angka ini"
+            >
+              <NumberInput id="minStock" value={v.minStock} onChange={(n) => set("minStock", n)} />
+            </Field>
+            {productId && (
+              <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                Jumlah stok tidak diubah dari sini. Gunakan <b>Sesuaikan stok</b> di halaman barang agar setiap perubahan tercatat di
+                riwayat.
+              </p>
+            )}
+          </CardBody>
+        </Card>
+        <div className="flex gap-2 lg:flex-col">
+          <Button type="submit" size="lg" className="flex-1 lg:flex-none" disabled={pending}>
+            {pending ? "Menyimpan…" : productId ? "Simpan perubahan" : "Simpan barang"}
+          </Button>
+          <Button variant="secondary" size="lg" className="flex-1 lg:flex-none" onClick={() => router.back()} disabled={pending}>
+            Batal
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

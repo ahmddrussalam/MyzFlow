@@ -2,10 +2,10 @@ import { and, asc, count, desc, eq, gte, ilike, isNull, lt, sql, type SQL } from
 import { z } from "zod";
 import { parseLocalDate, parseLocalDateTime } from "@/lib/dates";
 import type { CashSource, PaymentMethod } from "@/lib/labels";
-import { cashCategories, cashEntries, storeSettings, users } from "../db/schema";
+import { cashCategories, cashEntries, payablePayments, receivablePayments, storeSettings, users } from "../db/schema";
 import { AppError, assertFound, parseInput } from "../errors";
 import { inTx, logActivity, type ServiceCtx } from "./context";
-import { likePattern, pageOf, zId, zOptionalText, zPaymentMethod, zPositiveMoney } from "./shared";
+import { likePattern, pageOf, qualified, zId, zOptionalText, zPaymentMethod, zPositiveMoney } from "./shared";
 
 export type Direction = "in" | "out";
 export type SystemCategoryKey = "sale" | "receivable_payment" | "purchase" | "payable_payment";
@@ -364,6 +364,11 @@ export async function listCashEntries(
         description: cashEntries.description,
         sourceType: cashEntries.sourceType,
         sourceId: cashEntries.sourceId,
+        // For debt payments, the receivable/payable they belong to (for linking).
+        sourceParentId: sql<string | null>`case ${cashEntries.sourceType}
+          when 'receivable_payment' then (select rp.receivable_id from ${receivablePayments} rp where rp.id = ${qualified(cashEntries.sourceId)})
+          when 'payable_payment' then (select pp.payable_id from ${payablePayments} pp where pp.id = ${qualified(cashEntries.sourceId)})
+          end`,
         categoryId: cashEntries.categoryId,
         categoryName: cashCategories.name,
         userName: users.name,

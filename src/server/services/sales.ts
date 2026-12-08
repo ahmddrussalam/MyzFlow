@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 import { formatRupiah } from "@/lib/money";
 import { toBaseQty } from "@/lib/units";
+import { computeSaleTotals } from "@/lib/sale-math";
 import { cashEntries, customers, productUnits, products, saleItems, sales, users } from "../db/schema";
 import { AppError, assertFound, parseInput } from "../errors";
 import { activeCash, getStoreOffset, postCashEntry, resolveOccurredAt, voidCashBySource } from "./cash";
@@ -35,19 +36,7 @@ export const saleSchema = z.object({
 });
 
 export type SaleInput = z.input<typeof saleSchema>;
-
-/** Pure arithmetic of a cart, shared by the form preview and the server. */
-export function computeSaleTotals(
-  items: Array<{ qty: number; unitPrice: number; discount: number }>,
-  discount: number,
-  payments: Array<{ amount: number }>,
-) {
-  const lines = items.map((i) => i.qty * i.unitPrice - i.discount);
-  const subtotal = lines.reduce((a, b) => a + b, 0);
-  const total = subtotal - discount;
-  const paid = payments.reduce((a, p) => a + p.amount, 0);
-  return { lines, subtotal, total, paid, remaining: total - paid };
-}
+export { computeSaleTotals };
 
 async function nextNumber(ctx: ServiceCtx, prefix: string, table: typeof sales, occurredAt: Date) {
   const day = toLocalDateString(occurredAt, await getStoreOffset(ctx)).replaceAll("-", "");

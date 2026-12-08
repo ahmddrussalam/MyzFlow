@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
-import { eachLocalDate, type Period } from "@/lib/dates";
+import { eachLocalDate, toLocalDateString, type Period } from "@/lib/dates";
 import {
   activityLogs,
   cashCategories,
@@ -152,10 +152,11 @@ export async function getFinancialReport(ctx: ServiceCtx, period: Period) {
   const cashOut = Number(cashAgg.cashOut);
 
   // Fill every bucket so charts have no gaps.
-  const buckets =
-    unit === "day"
-      ? eachLocalDate(period, offset)
-      : monthsBetween(period.fromDate, period.toDate);
+  // Stop at today: future days of "this month" would only draw a flat line.
+  const todayLocal = toLocalDateString(new Date(), offset);
+  const buckets = (unit === "day" ? eachLocalDate(period, offset) : monthsBetween(period.fromDate, period.toDate)).filter(
+    (b) => b <= todayLocal.slice(0, b.length),
+  );
   const salesMap = new Map(salesSeries.map((r) => [r.bucket, r]));
   const cashMap = new Map(cashSeries.map((r) => [r.bucket, r]));
   const series = buckets.map((b) => ({

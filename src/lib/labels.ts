@@ -31,6 +31,51 @@ export const cashSourceLabel: Record<CashSource, string> = {
   payable_payment: "Pembayaran utang",
 };
 
+const entityLabel: Record<string, string> = {
+  store: "Toko",
+  category: "Kategori",
+  product: "Produk",
+  customer: "Pelanggan",
+  supplier: "Supplier",
+  sale: "Penjualan",
+  purchase: "Pembelian",
+  income: "Pemasukan",
+  expense: "Pengeluaran",
+  receivable: "Piutang",
+  payable: "Utang",
+  cash_category: "Kategori kas",
+  settings: "Pengaturan",
+  user: "Akun",
+};
+
+export const activityEntityOptions = Object.entries(entityLabel).map(([value, label]) => ({ value, label }));
+
+const verbLabel: Record<string, string> = {
+  created: "ditambahkan",
+  updated: "diubah",
+  deleted: "dihapus (ke Sampah)",
+  restored: "dipulihkan",
+  purged: "dihapus permanen",
+  voided: "dibatalkan",
+  corrected: "dibuat (koreksi)",
+  paid: "dibayar",
+  payment_voided: "pembayaran dibatalkan",
+  increased: "bertambah",
+  decreased: "berkurang",
+  password_changed: "password diganti",
+  store_updated: "profil toko diubah",
+  preferences_updated: "preferensi diubah",
+  backup_downloaded: "backup diunduh",
+};
+
+/** "sale.voided" → "Penjualan dibatalkan", "stock.increased" → "Stok bertambah". */
+export function activityLabel(action: string): string {
+  const [entity, verb] = action.split(".");
+  const subject = entity === "stock" ? "Stok" : entity === "account" ? "Akun" : entityLabel[entity] ?? entity;
+  if (entity === "settings") return `Pengaturan: ${verbLabel[verb] ?? verb}`;
+  return `${subject} ${verbLabel[verb] ?? verb}`;
+}
+
 export type DebtStatus = "paid" | "partial" | "unpaid" | "void";
 
 export const debtStatusLabel: Record<DebtStatus, string> = {

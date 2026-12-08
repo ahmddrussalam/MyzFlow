@@ -275,9 +275,9 @@ Hasil tes ditulis apa adanya di README; fitur yang belum selesai disebutkan jela
 | Fase | Isi | Status |
 |---|---|---|
 | 0 | Audit spesifikasi, dokumen ini | ✅ |
-| 1 | Setup Next.js, Drizzle, PGlite, skema, migrasi, auth | ⏳ |
-| 2 | Design system, layout, sidebar, drawer, tema | ⏳ |
-| 3 | Inventaris → Penjualan → Pembelian → Kas → Utang/Piutang → Laporan → Dashboard → Sampah → Aktivitas → Pengaturan → About | ⏳ |
-| 4 | Tes otomatis + cek responsif + perbaikan bug | ⏳ |
-| 5 | Demo data, README, persiapan deploy | ⏳ |
+| 1 | Setup Next.js, Drizzle, PGlite, skema, migrasi, auth | ✅ |
+| 2 | Design system, layout, sidebar, drawer, tema | ✅ |
+| 3 | Inventaris → Penjualan → Pembelian → Kas → Utang/Piutang → Laporan → Dashboard → Sampah → Aktivitas → Pengaturan → About | ✅ |
+| 4 | Tes otomatis (51 tes) + cek responsif + perbaikan bug | ✅ (tanpa E2E otomatis) |
+| 5 | Demo data, README, persiapan deploy | ✅ (deploy belum dijalankan) |
 | Lanjutan | Upload gambar produk/logo/bukti (object storage), restore backup, multi-user staff dengan role, multi-store switcher, multi-mata uang, offline mode, barcode scanner | 📋 |
