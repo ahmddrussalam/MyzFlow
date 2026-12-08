@@ -221,15 +221,18 @@ Login tells the user when an email has no account yet and links to sign-up. This
 
 Recommended: **Vercel + Neon** (both have free tiers).
 
-1. Create a Postgres database on [Neon](https://neon.tech) and copy its connection string.
-2. Run the migrations once from your machine:
+1. In [Vercel](https://vercel.com), import the GitHub repository (framework: Next.js, no settings to change).
+2. In the project, open **Storage → Create Database → Neon** and connect it. Vercel adds `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`) automatically.
+3. Optionally add `DEMO_LOGIN=true` under **Settings → Environment Variables**.
+4. Deploy. The `vercel-build` script runs `db:migrate` before `next build`, so the schema is always up to date. Without a database the build fails with a clear message instead of starting a broken app.
+5. Optional demo data, from your machine:
    ```bash
-   DATABASE_URL="postgresql://…" npm run db:migrate
-   DATABASE_URL="postgresql://…" npm run db:seed        # optional demo store
+   npx vercel link
+   npx vercel env pull .env.production.local
+   DOTENV_CONFIG_PATH=.env.production.local npm run db:seed
    ```
-3. Import the GitHub repository in [Vercel](https://vercel.com), set `DATABASE_URL` (and `DEMO_LOGIN=true` if you want the demo button), and deploy.
 
-Any Node host works the same way (`npm run build && npm start`), as long as `DATABASE_URL` points at PostgreSQL. PGlite is for local development and tests only; serverless platforms do not keep its files.
+Any other Node host works the same way (`npm run db:migrate && npm run build && npm start`) with `DATABASE_URL` pointing at PostgreSQL. PGlite is for local development and tests only.
 
 ## Screenshots
 

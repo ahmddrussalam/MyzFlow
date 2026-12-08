@@ -51,7 +51,12 @@ export function pgliteDataDir() {
 
 /** Opens the database configured by the environment. */
 export function openConfiguredDb(opts: { migrate?: boolean } = {}) {
-  const url = process.env.DATABASE_URL;
+  // Migrations prefer a direct (unpooled) connection when the host provides one (e.g. Neon on Vercel).
+  const url = (opts.migrate && process.env.DATABASE_URL_UNPOOLED) || process.env.DATABASE_URL;
   if (url) return createPostgresDb(url, opts);
+  if (process.env.VERCEL) {
+    // PGlite writes to local disk, which serverless hosts throw away: refuse instead of losing data.
+    throw new Error("DATABASE_URL belum diatur. Hubungkan database Postgres (mis. Neon) di pengaturan Vercel.");
+  }
   return createPgliteDb(pgliteDataDir(), { migrate: opts.migrate ?? true });
 }
