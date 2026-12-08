@@ -62,10 +62,22 @@ export async function registerUser(db: Db, rawInput: unknown) {
   const input = parseInput(registerSchema, rawInput);
   const passwordHash = await hashPassword(input.password);
 
+  try {
+    return await createAccount(db, input, passwordHash);
+  } catch (err) {
+    // Two sign-ups racing for the same email: the unique index lets only one through.
+    if ((err as { cause?: { code?: string } })?.cause?.code === "23505" || (err as { code?: string })?.code === "23505") {
+      throw new AppError("Email sudah terdaftar", { email: "Email sudah terdaftar" }, "email_taken");
+    }
+    throw err;
+  }
+}
+
+async function createAccount(db: Db, input: z.output<typeof registerSchema>, passwordHash: string) {
   return db.transaction(async (tx) => {
     const existing = await tx.select({ id: users.id }).from(users).where(eq(users.email, input.email));
     if (existing.length > 0) {
-      throw new AppError("Email sudah terdaftar", { email: "Email sudah terdaftar" });
+      throw new AppError("Email sudah terdaftar. Silakan masuk.", { email: "Email sudah terdaftar" }, "email_taken");
     }
     const [user] = await tx
       .insert(users)
@@ -95,20 +107,50 @@ export async function registerUser(db: Db, rawInput: unknown) {
   });
 }
 
+// ───────────────────────────── Rate limiting ─────────────────────────────
+
+/*
+ * Attempts are rows in login_attempts keyed by a string: the email for login
+ * failures, "ip:<addr>" for failures from one address, "register:<addr>" for
+ * sign-ups. Database-backed, so it holds across serverless instances.
+ */
+async function recentAttempts(db: Db, key: string, windowMs: number, onlyFailed: boolean) {
+  const since = new Date(Date.now() - windowMs);
+  const where = [eq(loginAttempts.email, key), gt(loginAttempts.createdAt, since)];
+  if (onlyFailed) where.push(eq(loginAttempts.success, false));
+  const [{ n }] = await db.select({ n: count() }).from(loginAttempts).where(and(...where));
+  return n;
+}
+
+const MAX_FAILED_PER_IP = 30;
+const MAX_REGISTRATIONS_PER_IP = 5;
+const REGISTER_WINDOW_MS = 60 * 60_000;
+
+/** Refuses a sign-up when one address has created too many accounts in the last hour. */
+export async function assertCanRegister(db: Db, ip: string) {
+  if ((await recentAttempts(db, `register:${ip}`, REGISTER_WINDOW_MS, false)) >= MAX_REGISTRATIONS_PER_IP) {
+    throw new AppError("Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.");
+  }
+}
+
+export async function recordRegistration(db: Db, ip: string) {
+  await db.insert(loginAttempts).values({ email: `register:${ip}`, success: true });
+}
+
 // A real hash of a random password, so unknown emails take as long as wrong passwords.
 let dummyHash: Promise<string> | undefined;
 
-export async function loginUser(db: Db, rawInput: unknown): Promise<{ userId: string }> {
+/**
+ * Checks credentials. Locks an email after 5 failures in 15 minutes, and an
+ * address after 30 failures across any emails (password spraying).
+ */
+export async function loginUser(db: Db, rawInput: unknown, { ip }: { ip?: string } = {}): Promise<{ userId: string }> {
   const input = parseInput(loginSchema, rawInput);
-  const since = new Date(Date.now() - LOGIN_WINDOW_MS);
-  const [{ failed }] = await db
-    .select({ failed: count() })
-    .from(loginAttempts)
-    .where(
-      and(eq(loginAttempts.email, input.email), eq(loginAttempts.success, false), gt(loginAttempts.createdAt, since)),
-    );
-  if (failed >= MAX_FAILED_LOGINS) {
+  if ((await recentAttempts(db, input.email, LOGIN_WINDOW_MS, true)) >= MAX_FAILED_LOGINS) {
     throw new AppError("Terlalu banyak percobaan login. Coba lagi dalam 15 menit.");
+  }
+  if (ip && (await recentAttempts(db, `ip:${ip}`, LOGIN_WINDOW_MS, true)) >= MAX_FAILED_PER_IP) {
+    throw new AppError("Terlalu banyak percobaan login dari jaringan ini. Coba lagi dalam 15 menit.");
   }
 
   const [user] = await db
@@ -117,9 +159,21 @@ export async function loginUser(db: Db, rawInput: unknown): Promise<{ userId: st
     .where(eq(users.email, input.email));
   dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
   const valid = await verifyPassword(input.password, user?.passwordHash ?? (await dummyHash));
+  const success = Boolean(user && valid);
 
-  await db.insert(loginAttempts).values({ email: input.email, success: Boolean(user && valid) });
-  if (!user || !valid) throw new AppError("Email atau password salah");
+  await db.insert(loginAttempts).values({ email: input.email, success });
+  if (ip && !success) await db.insert(loginAttempts).values({ email: `ip:${ip}`, success: false });
+  // Product decision: tell people plainly when they have no account yet and point them
+  // to sign-up. (Sign-up already reveals whether an email is taken, so this adds no new
+  // exposure; the rate limits above still stop automated guessing.)
+  if (!user) {
+    throw new AppError(
+      "Akun dengan email ini tidak ditemukan. Belum punya akun? Silakan daftar dulu.",
+      { email: "Akun tidak ditemukan" },
+      "account_not_found",
+    );
+  }
+  if (!valid) throw new AppError("Password salah. Coba lagi.", { password: "Password salah" }, "wrong_password");
   return { userId: user.id };
 }
 

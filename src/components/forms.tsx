@@ -21,7 +21,7 @@ export function useAction() {
 
   function run<T>(
     action: () => Promise<ActionResult<T>>,
-    opts: { success?: string; onSuccess?: (data: T) => void } = {},
+    opts: { success?: string; onSuccess?: (data: T) => void; onError?: (code: string | undefined) => void } = {},
   ) {
     startTransition(async () => {
       let result: ActionResult<T>;
@@ -41,6 +41,7 @@ export function useAction() {
       } else {
         setFieldErrors(result.fieldErrors ?? {});
         toast.error(result.error);
+        opts.onError?.(result.code);
       }
     });
   }

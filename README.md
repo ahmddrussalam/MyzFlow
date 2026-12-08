@@ -20,9 +20,10 @@ It covers sales (with a cashier screen), purchasing, inventory with multi-level 
 6. [Environment variables](#environment-variables)
 7. [Running locally](#running-locally)
 8. [Testing](#testing)
-9. [Deployment](#deployment)
-10. [Screenshots](#screenshots)
-11. [Known limitations & future improvements](#known-limitations--future-improvements)
+9. [Security](#security)
+10. [Deployment](#deployment)
+11. [Screenshots](#screenshots)
+12. [Known limitations & future improvements](#known-limitations--future-improvements)
 
 ---
 
@@ -178,6 +179,8 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 | `npm run db:generate` | New migration from schema changes |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Create the demo store (`-- --reset` to rebuild it) |
+| `npm run db:users` | List accounts and their stores (never prints password hashes) |
+| `npm run screenshots` | Regenerate the README screenshots (dev server must be running) |
 
 > PGlite is a single-process database: stop `npm run dev` before running `db:migrate` or `db:seed` against the local database.
 
@@ -187,13 +190,32 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 npm test
 ```
 
-51 tests in 3 files, run against a fresh in-memory Postgres with the real migrations:
+61 tests in 4 files, run against a fresh in-memory Postgres with the real migrations:
 
 - **`tests/business.test.ts`** follows the scenario list from the spec: categories and products with units, opening stock, adjustments, selling in mixed units, stock decreasing, overselling refused with nothing half-written, manual income/expenses and the resulting balance, system categories refused in manual entries, credit sales, partial payment, overpayment refused, settlement, voiding payments then the sale, old receivables without cash effect, purchases on credit with weighted-average cost, purchase voids, daily/weekly/monthly/yearly reports (omzet, COGS, gross/net profit, cash flow), delete → trash → restore → purge, purge refused for products with history, sale correction (and a failed correction leaving the original intact), stock-equals-ledger reconciliation for every product, the audit log, input validation, and isolation between two stores.
-- **`tests/auth.test.ts`**: password hashing, registration, duplicate email, login, lockout after 5 failed attempts, sessions, and password change signing out other devices.
+- **`tests/auth.test.ts`**: password hashing, registration, duplicate email (including different letter case and two simultaneous sign-ups), "account not found" before sign-up, wrong vs right password, lockout after 5 failed attempts, one store per account, sessions, and password change signing out other devices.
+- **`tests/security.test.ts`**: CSV formula injection, password spraying by IP, sign-up limits, no plain-text passwords or session tokens at rest, and a second store attempting every write and read path.
 - **`tests/lib.test.ts`**: money formatting, unit conversion, cart arithmetic and change, and time-zone-correct periods (late-evening sales, Monday weeks, leap years, invalid dates).
 
 Responsive layout, light/dark mode and the main flows (register, login, demo login, cashier with change, sale detail, receipt) were checked by hand in a browser at 375 px (mobile) and 1280 px (desktop), plus an automated pass that loads 20 pages at 375 px and fails on horizontal overflow. There are no automated end-to-end browser tests yet (see below).
+
+## Security
+
+| Threat | Protection |
+|---|---|
+| Stolen database | Passwords hashed with **scrypt** (salted, memory-hard); session tokens stored only as SHA-256 hashes. |
+| Session theft | Cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production; 30-day sliding expiry; logout deletes the session; changing the password signs out every other device. |
+| Reading/changing another shop's data | `storeId` comes from the session, never from input; every query filters on it. Tests try every write and read path from a second store. |
+| Brute force & password spraying | 5 failed logins per email and 30 per IP address per 15 minutes; 5 sign-ups per IP per hour. Stored in the database, so limits hold across serverless instances. |
+| Duplicate accounts | Unique index on the lower-cased email; a race between two sign-ups yields exactly one account (tested). |
+| Injection | Drizzle parameterised queries; Zod validation on every service input; React escaping; CSV cells starting with `= + - @` are neutralised (formula injection). |
+| CSRF / clickjacking | Server Actions check the request origin; `frame-ancestors 'none'` + `X-Frame-Options: DENY`; `nosniff`, strict referrer policy, HSTS. |
+| Public demo account | Its email and password cannot be changed, so visitors cannot lock each other out. Its data can be edited; reseed with `npm run db:seed -- --reset`. |
+| Error leakage | Unexpected errors are logged on the server and shown to users as a generic message. |
+
+Login tells the user when an email has no account yet and links to sign-up. This is a deliberate UX choice for small-shop owners; sign-up reveals whether an email is taken anyway, and the rate limits above stop automated guessing.
+
+`npm audit --omit=dev` reports 0 vulnerabilities in production dependencies (the dev-only `drizzle-kit` pulls an `esbuild` advisory that affects its local dev server, not the deployed app).
 
 ## Deployment
 
@@ -211,7 +233,23 @@ Any Node host works the same way (`npm run build && npm start`), as long as `DAT
 
 ## Screenshots
 
-Screenshots are not committed yet. To add them, run the app with the demo store and save captures to `docs/screenshots/` (suggested: dashboard light and dark, cashier on mobile, product detail with stock history, monthly report, receipt), then link them here.
+| Dashboard (light) | Dashboard (dark) |
+|---|---|
+| ![Dashboard, light mode](docs/screenshots/dashboard-light.png) | ![Dashboard, dark mode](docs/screenshots/dashboard-dark.png) |
+
+| Monthly report | Product detail & stock ledger |
+|---|---|
+| ![Monthly report](docs/screenshots/report-monthly.png) | ![Product detail](docs/screenshots/product-detail.png) |
+
+| Sales | Receivables |
+|---|---|
+| ![Sales list](docs/screenshots/sales.png) | ![Receivables](docs/screenshots/receivables.png) |
+
+| Mobile dashboard | Mobile cashier | Receipt |
+|---|---|---|
+| <img src="docs/screenshots/mobile-dashboard.png" width="260" alt="Mobile dashboard"> | <img src="docs/screenshots/mobile-cashier.png" width="260" alt="Mobile cashier"> | <img src="docs/screenshots/receipt.png" width="360" alt="Receipt"> |
+
+Screenshots are generated by `npm run screenshots` (Playwright driving the locally installed Edge/Chrome against the demo store).
 
 ## Known limitations & future improvements
 

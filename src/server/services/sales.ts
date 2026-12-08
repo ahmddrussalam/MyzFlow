@@ -156,6 +156,7 @@ export async function createSale(ctx: ServiceCtx, rawInput: unknown, opts: { rep
         reason: `Penjualan ${number}`,
         refType: "sale",
         refId: sale.id,
+        at: occurredAt,
       });
     }
 

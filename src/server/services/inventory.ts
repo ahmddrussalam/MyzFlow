@@ -24,6 +24,8 @@ export interface StockMovementInput {
   reason?: string | null;
   refType?: string | null;
   refId?: string | null;
+  /** When it happened (a sale/purchase time). Defaults to now. */
+  at?: Date;
 }
 
 /**
@@ -67,6 +69,7 @@ export async function applyStockMovement(ctx: ServiceCtx, input: StockMovementIn
     refType: input.refType ?? null,
     refId: input.refId ?? null,
     createdBy: ctx.userId,
+    createdAt: input.at ?? new Date(),
   });
   return { qtyAfter: row.stockQty };
 }

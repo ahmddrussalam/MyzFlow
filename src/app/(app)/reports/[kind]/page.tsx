@@ -43,7 +43,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
     <>
       <PageHeader
         title={cfg.title}
-        description={`${auth.store.name} · ${period.label}${period.fromDate !== period.toDate ? ` (${period.fromDate} s/d ${period.toDate})` : ""}`}
+        description={`${auth.store.name} · ${period.label}${period.preset !== "custom" && period.fromDate !== period.toDate ? ` (${period.fromDate} s/d ${period.toDate})` : ""}`}
         actions={
           <>
             <PeriodFilter defaultPreset={cfg.preset} fromDate={period.fromDate} toDate={period.toDate} />

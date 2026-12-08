@@ -135,6 +135,7 @@ export async function createPurchase(ctx: ServiceCtx, rawInput: unknown) {
         reason: `Pembelian ${number}`,
         refType: "purchase",
         refId: purchase.id,
+        at: occurredAt,
       });
     }
 

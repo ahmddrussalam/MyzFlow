@@ -2,23 +2,56 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CircleAlert, UserPlus } from "lucide-react";
 import { useAction } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form-controls";
 import { demoLoginAction, loginAction, registerAction } from "@/server/actions/auth";
 
+function Notice({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div role="alert" className="mt-6 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
+      <p className="flex gap-2">
+        <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
+        <span>{children}</span>
+      </p>
+      {action && <div className="mt-3">{action}</div>}
+    </div>
+  );
+}
+
 export function LoginForm({ demo }: { demo: boolean }) {
   const { run, pending, fieldErrors } = useAction();
   const [form, setForm] = useState({ email: "", password: "" });
+  const [notFound, setNotFound] = useState<string | null>(null);
+
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Masuk</h1>
       <p className="mt-1 text-sm text-muted-foreground">Kelola toko Anda dari HP maupun laptop.</p>
+
+      {notFound && (
+        <Notice
+          action={
+            <Button asChild size="sm">
+              <Link href={`/register?email=${encodeURIComponent(notFound)}`}>
+                <UserPlus /> Daftar sekarang
+              </Link>
+            </Button>
+          }
+        >
+          Akun <b>{notFound}</b> tidak ditemukan. Belum punya akun? Daftar gratis dulu, lalu Anda langsung masuk.
+        </Notice>
+      )}
+
       <form
-        className="mt-8 space-y-4"
+        className="mt-6 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => loginAction(form));
+          setNotFound(null);
+          run(() => loginAction(form), {
+            onError: (code) => setNotFound(code === "account_not_found" ? form.email.trim().toLowerCase() : null),
+          });
         }}
       >
         <Field label="Email" htmlFor="email" error={fieldErrors.email}>
@@ -27,6 +60,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
             type="email"
             autoComplete="email"
             required
+            aria-invalid={!!fieldErrors.email}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
@@ -37,6 +71,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
             type="password"
             autoComplete="current-password"
             required
+            aria-invalid={!!fieldErrors.password}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
@@ -60,23 +95,38 @@ export function LoginForm({ demo }: { demo: boolean }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ initialEmail = "" }: { initialEmail?: string }) {
   const { run, pending, fieldErrors } = useAction();
-  const [form, setForm] = useState({ name: "", storeName: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", storeName: "", email: initialEmail, password: "" });
+  const [taken, setTaken] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Buat akun</h1>
       <p className="mt-1 text-sm text-muted-foreground">Satu akun untuk satu toko. Data langsung tersimpan di server.</p>
+
+      {taken && (
+        <Notice
+          action={
+            <Button asChild size="sm" variant="secondary">
+              <Link href="/login">Masuk dengan akun ini</Link>
+            </Button>
+          }
+        >
+          Email <b>{form.email.trim().toLowerCase()}</b> sudah terdaftar. Silakan masuk, atau pakai email lain.
+        </Notice>
+      )}
+
       <form
-        className="mt-8 space-y-4"
+        className="mt-6 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => registerAction(form));
+          setTaken(false);
+          run(() => registerAction(form), { onError: (code) => setTaken(code === "email_taken") });
         }}
       >
         <Field label="Nama Anda" htmlFor="name" error={fieldErrors.name}>
-          <Input id="name" autoComplete="name" required value={form.name} onChange={set("name")} />
+          <Input id="name" autoComplete="name" required value={form.name} onChange={set("name")} autoFocus />
         </Field>
         <Field label="Nama toko" htmlFor="storeName" error={fieldErrors.storeName}>
           <Input id="storeName" required value={form.storeName} onChange={set("storeName")} placeholder="Toko Berkah Jaya" />

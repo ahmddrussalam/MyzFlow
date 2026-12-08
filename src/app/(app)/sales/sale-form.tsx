@@ -259,6 +259,7 @@ export function SaleForm({
       </div>
 
       {/* Phones: the cart is below the product list, so keep the running total in reach. */}
+      {lines.length > 0 && <div className="h-16 lg:hidden" aria-hidden />}
       {lines.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-border bg-card/95 px-3 py-2 backdrop-blur-md lg:hidden">
           <button

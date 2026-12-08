@@ -21,8 +21,8 @@ export async function runAction<T>(fn: (auth: AuthContext) => Promise<T>): Promi
   }
 }
 
-export function toFailure(err: unknown): { ok: false; error: string; fieldErrors?: Record<string, string> } {
-  if (err instanceof AppError) return { ok: false, error: err.message, fieldErrors: err.fieldErrors };
+export function toFailure(err: unknown): { ok: false; error: string; fieldErrors?: Record<string, string>; code?: string } {
+  if (err instanceof AppError) return { ok: false, error: err.message, fieldErrors: err.fieldErrors, code: err.code };
   console.error("[MyzFlow] Unexpected action error", err);
   return { ok: false, error: "Terjadi kesalahan di server. Coba lagi sebentar lagi." };
 }

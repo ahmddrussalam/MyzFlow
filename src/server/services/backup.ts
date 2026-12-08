@@ -60,11 +60,16 @@ export async function exportStoreData(ctx: ServiceCtx) {
   return { app: "MyzFlow", version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data };
 }
 
-/** RFC 4180 CSV with a UTF-8 BOM so Excel shows Indonesian text correctly. */
+/**
+ * RFC 4180 CSV with a UTF-8 BOM so Excel shows Indonesian text correctly.
+ * Text starting with = + - @ (or a tab/CR) gets a leading ' so spreadsheets
+ * treat it as text, not a formula (CSV/formula injection). Numbers are untouched.
+ */
 export function toCsv<T extends Record<string, unknown>>(rows: T[], columns: Array<{ key: keyof T; label: string }>) {
   const esc = (v: unknown) => {
     if (v === null || v === undefined) return "";
-    const s = v instanceof Date ? v.toISOString() : String(v);
+    let s = v instanceof Date ? v.toISOString() : String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [columns.map((c) => esc(c.label)).join(",")];

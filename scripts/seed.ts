@@ -195,7 +195,7 @@ async function main() {
         }
       }
 
-      const salesToday = int(7, 14);
+      const salesToday = int(12, 20);
       for (let s = 0; s < salesToday; s++) {
         const lines = new Map<string, { productId: string; unitName: string; qty: number; unitPrice: number }>();
         for (let k = int(1, 4); k > 0; k--) {
@@ -233,7 +233,7 @@ async function main() {
         await createCashEntry(ctx, "out", { amount: 330_000, categoryId: cat("out", "Internet"), method: "transfer", occurredAt: at(d, 10), description: "Wifi toko" });
       }
       if (d % 7 === 0) {
-        await createCashEntry(ctx, "out", { amount: 450_000, categoryId: cat("out", "Gaji"), method: "cash", occurredAt: at(d, 20), description: "Gaji mingguan penjaga toko" });
+        await createCashEntry(ctx, "out", { amount: 250_000, categoryId: cat("out", "Gaji"), method: "cash", occurredAt: at(d, 20), description: "Upah mingguan penjaga toko (paruh waktu)" });
       }
       if (rand() < 0.25) {
         await createCashEntry(ctx, "out", { amount: int(15, 60) * 1_000, categoryId: cat("out", "Transportasi"), method: "cash", occurredAt: at(d, 13), description: pick(["Bensin ambil barang", "Ongkir kulakan", "Parkir pasar"]) });

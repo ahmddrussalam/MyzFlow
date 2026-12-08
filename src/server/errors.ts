@@ -5,6 +5,8 @@ export class AppError extends Error {
   constructor(
     message: string,
     public fieldErrors?: Record<string, string>,
+    /** Machine-readable reason, for UIs that react to a specific case. */
+    public code?: string,
   ) {
     super(message);
     this.name = "AppError";
@@ -13,7 +15,7 @@ export class AppError extends Error {
 
 export type ActionResult<T = undefined> =
   | { ok: true; data: T }
-  | { ok: false; error: string; fieldErrors?: Record<string, string> };
+  | { ok: false; error: string; fieldErrors?: Record<string, string>; code?: string };
 
 /** Validates input with Zod and turns issues into a user-facing AppError. */
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {

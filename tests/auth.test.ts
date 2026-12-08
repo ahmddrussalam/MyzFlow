@@ -54,7 +54,7 @@ describe("registration and login", () => {
 
   it("logs in with the right password only", async () => {
     await expect(loginUser(h.db, { email: "myz@example.com", password: "salah-salah" })).rejects.toThrow(
-      "Email atau password salah",
+      "Password salah",
     );
     const { userId } = await loginUser(h.db, { email: "MYZ@example.com", password: "rahasia-123" });
     expect(userId).toBeTruthy();
@@ -92,5 +92,43 @@ describe("sessions", () => {
     expect(await validateSession(h.db, current.token)).not.toBeNull();
     expect(await validateSession(h.db, other.token)).toBeNull();
     await expect(loginUser(h.db, { email: "myz@example.com", password: "baru-banget-1" })).resolves.toBeTruthy();
+  });
+});
+
+describe("account flow: daftar → masuk", () => {
+  it("cannot log in before signing up, and is told to register", async () => {
+    const err = await loginUser(h.db, { email: "baru@toko.test", password: "apa-saja-123" }).catch((e) => e);
+    expect(err.message).toContain("tidak ditemukan");
+    expect(err.message).toContain("daftar");
+    expect(err.code).toBe("account_not_found");
+  });
+
+  it("after signing up, the right password works and a wrong one does not", async () => {
+    await registerUser(h.db, { name: "Pemilik Baru", email: "baru@toko.test", password: "benar-123", storeName: "Toko Baru" });
+    await expect(loginUser(h.db, { email: "baru@toko.test", password: "benar-123" })).resolves.toHaveProperty("userId");
+    const err = await loginUser(h.db, { email: "baru@toko.test", password: "salah-456" }).catch((e) => e);
+    expect(err.code).toBe("wrong_password");
+  });
+
+  it("emails never collide: same address in any case, or two sign-ups at once, yields one account", async () => {
+    await expect(
+      registerUser(h.db, { name: "Kembar", email: "BARU@Toko.Test", password: "lain-lain-1", storeName: "Toko Kembar" }),
+    ).rejects.toThrow("sudah terdaftar");
+    const results = await Promise.allSettled(
+      [1, 2].map((i) =>
+        registerUser(h.db, { name: `Balapan ${i}`, email: "balapan@toko.test", password: "balapan-123", storeName: `Toko ${i}` }),
+      ),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(rejected.reason.message).toContain("sudah terdaftar");
+  });
+
+  it("each account gets its own separate store", async () => {
+    const a = await loginUser(h.db, { email: "baru@toko.test", password: "benar-123" });
+    const b = await loginUser(h.db, { email: "balapan@toko.test", password: "balapan-123" });
+    const sa = await getUserStore(h.db, a.userId);
+    const sb = await getUserStore(h.db, b.userId);
+    expect(sa!.store.id).not.toBe(sb!.store.id);
   });
 });
