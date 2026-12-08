@@ -8,14 +8,32 @@
  */
 import { chromium, type Locator, type Page } from "playwright-core";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, renameSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const lang = (process.argv[2] === "en" ? "en" : "id") as "id" | "en";
 const clean = process.argv.includes("--clean");
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = path.join(process.cwd(), "catatan", "video");
-const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
+const FFMPEG = findFfmpeg();
+
+/** FFMPEG env → ffmpeg on PATH → the winget install folder (winget's PATH change only reaches new terminals). */
+function findFfmpeg(): string {
+  if (process.env.FFMPEG) return process.env.FFMPEG;
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    return "ffmpeg";
+  } catch {}
+  const local = process.env.LOCALAPPDATA ?? "";
+  const candidates = [path.join(local, "Microsoft", "WinGet", "Links", "ffmpeg.exe")];
+  const pkgs = path.join(local, "Microsoft", "WinGet", "Packages");
+  if (existsSync(pkgs)) {
+    for (const dir of readdirSync(pkgs).filter((d) => d.startsWith("Gyan.FFmpeg"))) {
+      for (const sub of readdirSync(path.join(pkgs, dir))) candidates.push(path.join(pkgs, dir, sub, "bin", "ffmpeg.exe"));
+    }
+  }
+  return candidates.find((c) => existsSync(c)) ?? "ffmpeg";
+}
 const VIEW = { width: 1280, height: 720 };
 
 // ── Script ────────────────────────────────────────────────────────────────
@@ -419,7 +437,6 @@ async function main() {
   const offset = (scenes[0].start - t0) / 1000;
   const mp4 = path.join(OUT, `${base}.mp4`);
   execFileSync(FFMPEG, ["-y", "-ss", offset.toFixed(2), "-i", raw, "-vf", "fps=30,scale=1920:1080:flags=lanczos,unsharp=5:5:0.6,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", mp4], { stdio: "ignore" });
-  renameSync(raw, path.join(OUT, `${base}.webm`));
   rmSync(tmpDir, { recursive: true, force: true });
 
   // 4. Subtitles and voice-over script, timed to the trimmed video.
@@ -466,5 +483,5 @@ preflight()
     if (/ffmpeg binary|npx playwright install ffmpeg/.test(e.message)) {
       console.error('\nPerekam video Playwright belum terpasang. Jalankan sekali:\n\n  npx playwright install ffmpeg\n\nlalu ulangi perintah ini.\n');
     } else console.error("\n" + (e.message ?? e) + "\n");
-    process.exit(1);
+    process.exitCode = 1;
   });
