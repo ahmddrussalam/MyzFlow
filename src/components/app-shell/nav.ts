@@ -1,5 +1,6 @@
 import {
   Activity,
+  BookOpen,
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
@@ -80,6 +81,7 @@ export const navGroups: NavGroup[] = [
       { label: "Riwayat Aktivitas", href: "/activity", icon: Activity },
       { label: "Sampah", href: "/trash", icon: Trash2 },
       { label: "Pengaturan", href: "/settings", icon: Settings },
+      { label: "Panduan", href: "/panduan", icon: BookOpen },
       { label: "About MyzFlow", href: "/about", icon: Info },
     ],
   },

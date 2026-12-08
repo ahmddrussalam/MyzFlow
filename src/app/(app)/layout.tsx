@@ -17,6 +17,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={{ name: auth.user.name, email: auth.user.email }}
       storeName={auth.store.name}
       initialCollapsed={jar.get(SIDEBAR_COOKIE)?.value === "1"}
+      tourAutoStart={
+        process.env.DEMO_LOGIN === "true" &&
+        auth.user.email.toLowerCase() === (process.env.DEMO_EMAIL ?? "demo@myzflow.app").toLowerCase()
+      }
       badges={{
         lowStock: inventory.low,
         outOfStock: inventory.out,

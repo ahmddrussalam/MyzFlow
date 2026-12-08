@@ -16,7 +16,8 @@
     "setup": "npm run db:migrate && npm run db:seed",
     "screenshots": "tsx scripts/screenshots.ts",
     "db:users": "tsx scripts/list-users.ts",
-    "vercel-build": "npm run db:migrate && next build"
+    "vercel-build": "npm run db:migrate && next build",
+    "docs:guide": "tsx scripts/build-guide.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.2",

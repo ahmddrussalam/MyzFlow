@@ -73,7 +73,7 @@ export async function DebtListPage({ auth, kind, params }: { auth: AuthContext; 
     <>
       <PageHeader title={c.title} description={c.desc} actions={<NewDebtDialog kind={kind} contacts={contacts} />} />
       <Tabs kind={kind} active="list" />
-      <Card>
+      <Card data-tour="debts">
         <div className="border-b border-border p-3 sm:p-4">
           <FilterBar searchPlaceholder={`Cari ${c.contactCol.toLowerCase()}…`}>
             <div className="sm:w-44">

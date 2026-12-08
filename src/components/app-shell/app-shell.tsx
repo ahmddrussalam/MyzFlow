@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Dialog as D } from "radix-ui";
-import { ChevronsLeft, ChevronsRight, LogOut, Menu, Plus, Settings, Store, X } from "lucide-react";
+import { BookOpen, ChevronsLeft, ChevronsRight, LogOut, Menu, Plus, Settings, Store, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparat
 import { logoutAction } from "@/server/actions/auth";
 import { cn } from "@/lib/utils";
 import { LinkPendingDot } from "@/components/nav-progress";
+import { StartTourMenuItem, Tour } from "@/components/tour";
 import { isActive, mobileTabs, navGroups, type NavBadgeKey } from "./nav";
 
 export const SIDEBAR_COOKIE = "myzflow_sidebar";
@@ -24,9 +25,11 @@ interface ShellProps {
   storeName: string;
   badges: Partial<Record<NavBadgeKey, number>>;
   initialCollapsed: boolean;
+  /** Auto-start the guided tour on first visit (the shared demo account). */
+  tourAutoStart: boolean;
 }
 
-export function AppShell({ children, user, storeName, badges, initialCollapsed }: ShellProps) {
+export function AppShell({ children, user, storeName, badges, initialCollapsed, tourAutoStart }: ShellProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -39,7 +42,9 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
+      <Tour autoStart={tourAutoStart} />
       <aside
+        data-tour="sidebar"
         className={cn(
           "no-print fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-sidebar transition-[width] duration-200 lg:flex",
           collapsed ? "w-[68px]" : "w-[248px]",
@@ -52,7 +57,9 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
         </div>
         <NavList collapsed={collapsed} badges={badges} />
         <div className={cn("space-y-1 border-t border-border p-3", collapsed && "flex flex-col items-center")}>
-          <ThemeToggle withLabel={!collapsed} />
+          <div data-tour="theme">
+            <ThemeToggle withLabel={!collapsed} />
+          </div>
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -109,7 +116,9 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
                 <Plus /> Penjualan baru
               </Link>
             </Button>
-            <ThemeToggle className="lg:hidden" />
+            <span data-tour="theme" className="inline-flex lg:hidden">
+              <ThemeToggle />
+            </span>
             <UserMenu user={user} storeName={storeName} />
           </div>
         </header>
@@ -121,6 +130,7 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed }
 
       {/* Mobile bottom tabs */}
       <nav
+        data-tour="tabs"
         className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
         aria-label="Navigasi utama"
       >
@@ -265,6 +275,12 @@ function UserMenu({ user, storeName }: { user: { name: string; email: string }; 
             <Settings /> Pengaturan
           </Link>
         </DropdownItem>
+        <DropdownItem asChild>
+          <Link href="/panduan">
+            <BookOpen /> Panduan penggunaan
+          </Link>
+        </DropdownItem>
+        <StartTourMenuItem />
         <DropdownItem onSelect={() => logoutAction()} className="text-danger [&_svg]:text-danger">
           <LogOut /> Keluar
         </DropdownItem>

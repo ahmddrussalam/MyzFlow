@@ -42,7 +42,7 @@ export async function ProductListPage({
           </Button>
         }
       />
-      <Card>
+      <Card data-tour="products">
         <div className="border-b border-border p-3 sm:p-4">
           <FilterBar searchPlaceholder="Cari nama atau kode barang…">
             <div className="grid grid-cols-2 gap-2 sm:flex">

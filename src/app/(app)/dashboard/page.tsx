@@ -48,10 +48,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       <PageHeader
         title="Dashboard"
         description={`${auth.store.name} · ${period.label}`}
-        actions={<PeriodFilter defaultPreset="month" fromDate={period.fromDate} toDate={period.toDate} />}
+        actions={
+          <div data-tour="period">
+            <PeriodFilter defaultPreset="month" fromDate={period.fromDate} toDate={period.toDate} />
+          </div>
+        }
       />
 
-      <section aria-label="Ringkasan keuangan" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section data-tour="stats" aria-label="Ringkasan keuangan" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="Saldo kas"
           value={<Money value={balance.total} />}

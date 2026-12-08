@@ -6,7 +6,9 @@ MyzFlow is a responsive full-stack web app for Indonesian small shops (toko kelo
 
 It covers sales (with a cashier screen), purchasing, inventory with multi-level units, the cash book, customer credit (*piutang*), supplier debt (*utang*), financial reports, an audit log and a recoverable trash. The UI is in Bahasa Indonesia; the code and docs are in English.
 
-**🔗 Live demo: [myzflow.vercel.app](https://myzflow.vercel.app)**: click **"Coba dengan akun demo"** on the login page (shared demo store; data may be reset).
+**🔗 Live demo: [myzflow.vercel.app](https://myzflow.vercel.app)**: click **"Coba dengan akun demo"** on the login page (shared demo store; data may be reset). A skippable guided tour starts on the first visit.
+
+📖 **User guide (Bahasa Indonesia):** [docs/PANDUAN.md](docs/PANDUAN.md), also available in the app under **Panduan**.
 
 > Built by **m7ynzla** as a portfolio project. The full requirements audit and every design decision are in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
@@ -44,7 +46,8 @@ It covers sales (with a cashier screen), purchasing, inventory with multi-level 
 | **Trash** | Soft-deleted master data and manual entries, with restore and permanent delete (refused when history still needs the row). |
 | **Activity log** | Who did what, when, with the changed fields before → after. |
 | **Settings** | Store profile, time zone (WIB/WITA/WIT), receipt footer, income/expense categories, profile, password, theme, JSON backup and CSV exports. |
-| **UX** | Light and dark mode (saved per device), collapsible sidebar, mobile drawer and bottom tab bar, card lists instead of tables on phones, installable as a PWA. |
+| **Onboarding** | Skippable 11-step guided tour (spotlight + cards, navigates across pages, keyboard: ← → Esc) that starts once for the demo account; in-app user guide (Panduan) generated from the same source as `docs/PANDUAN.md`. |
+| **UX** | Loading skeletons, top progress bar, button spinners, subtle motion (off with reduced motion), light and dark mode (saved per device), collapsible sidebar, mobile drawer and bottom tab bar, card lists instead of tables on phones, installable as a PWA. |
 
 ### Money rules (the part that is easy to get wrong)
 
@@ -182,6 +185,7 @@ Sign in with the demo account (or register a new store). The demo store "Toko Be
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Create the demo store (`-- --reset` to rebuild it) |
 | `npm run db:users` | List accounts and their stores (never prints password hashes) |
+| `npm run docs:guide` | Regenerate `docs/PANDUAN.md` from `src/lib/guide.ts` |
 | `npm run screenshots` | Regenerate the README screenshots (dev server must be running) |
 
 > PGlite is a single-process database: stop `npm run dev` before running `db:migrate` or `db:seed` against the local database.

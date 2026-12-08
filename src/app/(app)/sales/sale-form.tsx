@@ -126,7 +126,7 @@ export function SaleForm({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4">
-        <Card>
+        <Card data-tour="picker">
           <CardHeader title="Pilih barang" description="Ketuk barang untuk menambah ke keranjang." />
           <CardBody>
             <ProductPicker products={products} onPick={addProduct} priceOf={(p) => p.sellPrice} />
@@ -185,7 +185,7 @@ export function SaleForm({
           </CardBody>
         </Card>
 
-        <Card id="checkout" className="scroll-mt-20">
+        <Card id="checkout" data-tour="checkout" className="scroll-mt-20">
           <CardBody className="space-y-4">
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between">

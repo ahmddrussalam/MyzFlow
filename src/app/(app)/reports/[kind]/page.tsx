@@ -81,7 +81,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
         </p>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section data-tour="report" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total penjualan (omzet)" value={<Money value={r.omzet} />} hint={`${r.salesCount} transaksi`} />
         <StatCard label="Pemasukan kas" value={<Money value={r.cashIn} />} tone="success" />
         <StatCard label="Pengeluaran kas" value={<Money value={r.cashOut} />} tone="danger" />
