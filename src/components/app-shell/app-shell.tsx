@@ -153,11 +153,16 @@ export function AppShell({ children, user, storeName, badges, initialCollapsed, 
   );
 }
 
-/** Re-mounts per path so each page eases in instead of popping. */
+/**
+ * Re-mounts per path so each page eases in instead of popping.
+ * Fill mode "backwards", not "both": a transform left on this wrapper after the animation
+ * would make it the containing block for `position: fixed` children (the cashier's floating
+ * pay bar), so they would scroll with the page instead of staying on screen.
+ */
 function PageFade({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div key={pathname} className="animate-[page-in_220ms_ease-out_both]">
+    <div key={pathname} className="animate-[page-in_220ms_ease-out_backwards]">
       {children}
     </div>
   );

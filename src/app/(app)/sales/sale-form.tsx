@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ShoppingCart, TriangleAlert } from "lucide-react";
 import {
   PaymentsEditor,
@@ -66,6 +66,17 @@ export function SaleForm({
   const [note, setNote] = useState(initial?.note ?? "");
   const [occurredAt, setOccurredAt] = useState(initial?.occurredAt ?? "");
   const [showDetails, setShowDetails] = useState(Boolean(initial?.note || initial?.occurredAt));
+  // Phones: the floating "Pay ↓" bar only scrolls to the save button, so hide it while that
+  // button is on screen; otherwise it would sit on top of it.
+  const saveRef = useRef<HTMLDivElement>(null);
+  const [saveVisible, setSaveVisible] = useState(false);
+  useEffect(() => {
+    const el = saveRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setSaveVisible(e.isIntersecting), { rootMargin: "0px 0px -72px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const totals = computeSaleTotals(lines, discount, payments);
   const { change } = settleChange(payments, totals.total);
@@ -247,6 +258,7 @@ export function SaleForm({
               </div>
             )}
 
+            <div ref={saveRef}>
             <Button
               size="lg"
               className="w-full"
@@ -255,6 +267,7 @@ export function SaleForm({
             >
               {pending ? t("Menyimpan…") : correctingId ? t("Simpan koreksi") : t("Simpan penjualan · {amount}", { amount: formatMoney(totals.total, currency) })}
             </Button>
+            </div>
             {stockIssues.size > 0 && <p className="text-center text-xs text-danger">{t("Ada barang yang stoknya tidak cukup.")}</p>}
           </CardBody>
         </Card>
@@ -263,9 +276,16 @@ export function SaleForm({
       {/* Phones: the cart is below the product list, so keep the running total in reach. */}
       {lines.length > 0 && <div className="h-16 lg:hidden" aria-hidden />}
       {lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-border bg-card/95 px-3 py-2 backdrop-blur-md lg:hidden">
+        <div
+          aria-hidden={saveVisible}
+          className={cn(
+            "fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-border bg-card/95 px-3 py-2 backdrop-blur-md transition-[transform,opacity] duration-200 lg:hidden",
+            saveVisible && "pointer-events-none translate-y-4 opacity-0",
+          )}
+        >
           <button
             type="button"
+            tabIndex={saveVisible ? -1 : undefined}
             className="flex w-full items-center justify-between gap-3 rounded-md bg-primary px-4 py-2.5 text-primary-foreground"
             onClick={() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth" })}
           >
